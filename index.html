@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Интерактивті тест — Математика және Физика</title>
+<style>
+  :root{
+    --blue:#2563eb; --blue-d:#1e40af; --green:#16a34a; --green-bg:#dcfce7;
+    --red:#dc2626; --red-bg:#fee2e2; --ink:#1e293b; --muted:#64748b;
+    --card:#ffffff; --bg:#eef2f7; --line:#e2e8f0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);}
+  .wrap{max-width:860px;margin:0 auto;padding:16px 14px 60px;}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:16px;padding:20px 22px;margin-bottom:16px;}
+  header h1{margin:0 0 6px;font-size:22px;}
+  header p{margin:0;opacity:.92;font-size:14px;line-height:1.5;}
+  .tabs{display:flex;gap:10px;margin-bottom:14px;}
+  .tab{flex:1;padding:14px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;font-size:16px;font-weight:600;color:var(--muted);text-align:center;transition:.15s;}
+  .tab .badge{display:inline-block;margin-left:8px;background:#e2e8f0;color:#334155;border-radius:999px;padding:2px 10px;font-size:13px;}
+  .tab.active{border-color:var(--blue);background:#eff6ff;color:var(--blue-d);}
+  .tab.active .badge{background:var(--blue);color:#fff;}
+  .progress{font-size:13px;color:var(--muted);margin:0 0 10px 4px;}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+  .qhead{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+  .qnum{flex:0 0 auto;background:var(--blue);color:#fff;border-radius:10px;min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;padding:0 6px;}
+  .qtext{font-size:15.5px;line-height:1.55;padding-top:4px;}
+  #sec-math2 .prompt-en{font-weight:700;margin-bottom:2px;}
+  .fx{margin:10px 0 4px;font-size:17px;line-height:1.6;}
+  .opts{display:grid;gap:8px;margin-top:12px;}
+  .opt{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:#f8fafc;border-radius:12px;padding:10px 12px;font-size:15px;cursor:pointer;transition:.12s;font-family:inherit;color:var(--ink);line-height:1.45;}
+  .opt:hover:not(:disabled){border-color:var(--blue);background:#eff6ff;}
+  .opt .letter{flex:0 0 30px;height:30px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+  .opt.right{border-color:var(--green);background:var(--green-bg);}
+  .opt.right .letter{background:var(--green);color:#fff;}
+  .opt.wrong{border-color:var(--red);background:var(--red-bg);}
+  .opt.wrong .letter{background:var(--red);color:#fff;}
+  .opt:disabled{cursor:default;}
+  .feedback{margin-top:10px;font-weight:700;font-size:15px;}
+  .feedback.ok{color:var(--green);}
+  .feedback.no{color:var(--red);}
+  .kzbox,.kzq{margin-top:10px;background:#f0f7ff;border:1px solid #bfdbfe;border-left:4px solid var(--blue);border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.55;}
+  .kzbox{display:none;}
+  .kzbox .t,.kzq .t{font-weight:700;color:var(--blue-d);font-size:13px;text-transform:uppercase;letter-spacing:.4px;}
+  .kzbox p,.kzq p{margin:4px 0;}
+  /* math rendering */
+  .mat{display:inline-flex;align-items:center;vertical-align:middle;margin:0 3px;}
+  .mat .par{font-size:2.4em;font-weight:300;line-height:1;font-family:Georgia,"Times New Roman",serif;transform:scaleY(1.02);}
+  .mat table{border-collapse:collapse;margin:0 2px;}
+  .mat td{padding:1px 9px;text-align:center;font-size:.95em;white-space:nowrap;}
+  .det .bar{width:0;border-left:4px double var(--ink);align-self:stretch;margin:1px 2px;}
+  .vec{border-top:1.5px solid var(--ink);padding:0 2px 0 1px;}
+  .rad{border-top:1.3px solid var(--ink);padding:0 2px 0 1px;}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.9em;line-height:1.15;}
+  .frac .num{border-bottom:1.3px solid var(--ink);padding:0 4px;}
+  .frac .den{padding:0 4px;}
+  .score-panel{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;}
+  .score-panel h3{margin:0 0 8px;font-size:18px;}
+  .score-big{font-size:30px;font-weight:800;}
+  .score-big span.ok{color:var(--green);} .score-big span.no{color:var(--red);}
+  .mistakes{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.5;}
+  .mistakes b{color:var(--ink);}
+  .btn{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .btn:hover{background:var(--blue-d);}
+  .hint{font-size:12.5px;color:var(--muted);margin:0 0 12px 4px;}
+  .sec{display:none;} .sec.on{display:block;}
+  .physics-section .opt[aria-pressed="true"]:not(:disabled){border-color:var(--blue);background:#eff6ff;}
+  .physics-section .multi-check{margin-top:10px;}
+  .physics-section .multi-check:disabled{opacity:.55;cursor:default;}
+  .physics-section .opt-translation{display:none;margin-top:3px;color:#475569;font-size:.9em;}
+  .physics-section .opt:disabled .opt-translation{display:block;}
+  .physics-parts:not([hidden]){display:flex;gap:8px;margin-bottom:12px;}
+  .physics-parts .tab{padding:8px;font-size:14px;}
+
+  #sec-math2 .opt[aria-pressed="true"]:not(:disabled){border-color:var(--blue);background:#eff6ff;}
+  #sec-math2 .multi-check{margin-top:10px;}
+  #sec-math2 .multi-check:disabled{opacity:.55;cursor:default;}
+  .vocab{margin:10px 0;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;padding:9px 12px;}
+  .vocab summary{cursor:pointer;color:#1e40af;font-weight:600;font-size:14px;}
+  .vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px;}
+  .vocab-grid>div{padding:6px 8px;background:white;border-radius:6px;font-size:14px;}
+  .vocab-grid small{display:block;color:#475569;margin-top:3px;}
+
+  @media (max-width:600px){
+    .wrap{padding:10px 10px 36px;}
+    header{padding:15px 14px;margin-bottom:4px;}
+    header h1{font-size:20px;}
+    .study-nav{background:var(--bg);padding:6px 0;margin-bottom:6px;}
+    .tabs,.physics-parts:not([hidden]){
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;
+    }
+    .physics-parts:not([hidden]){margin-top:4px;}
+    .tab,.physics-parts .tab{
+      min-width:0;min-height:44px;padding:5px 2px;
+      font-family:inherit;font-size:14px;line-height:1.25;border-radius:10px;
+    }
+    .tab .badge{display:table;margin:3px auto 0;padding:2px 7px;font-size:12px;}
+    .tab .subject-icon{display:none;}
+    .qcard{padding:13px 12px;}
+    .qhead{gap:8px;}
+    .qtext,.opt>span:last-child{min-width:0;overflow-wrap:anywhere;}
+    .qtext,.opt{font-size:16px;}
+    .opts{grid-template-columns:minmax(0,1fr);}
+    .opt{min-width:0;min-height:44px;padding:8px 10px;}
+    .hint,.progress{font-size:14px;line-height:1.45;}
+    .fx,.kzbox,.kzq,.opt>span:last-child,.qtext{max-width:100%;overflow-x:auto;}
+    .mat td{padding:1px 5px;}
+    .btn,.vocab summary{min-height:44px;}
+    .vocab{padding:0 10px;}
+    .vocab summary{padding:12px 0;line-height:1.45;}
+    .vocab-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));margin:0 0 10px;}
+    .vocab-grid small{font-size:14px;}
+    .tab:focus-visible,.opt:focus-visible,.btn:focus-visible,summary:focus-visible{
+      outline:3px solid var(--blue-d);outline-offset:2px;
+    }
+  }
+  @media (max-width:600px) and (min-height:500px){
+    .study-nav{position:sticky;top:0;z-index:2;}
+    html{scroll-padding-top:9.5rem;}
+  }
+  @media (min-width:601px) and (pointer:coarse){
+    .tab,.btn,.opt,.vocab summary{min-height:44px;}
+    .vocab{padding-block:0;}
+    .vocab summary{padding-block:12px;line-height:1.45;}
+    .vocab-grid{margin:0 0 10px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📚 Интерактивті тест</h1>
+    <p>Математика, Математика 2 (шектер, туындылар, интегралдар) және Физика.</p>
+  </header>
+
+  <nav class="study-nav" aria-label="Тест бөлімдері">
+  <div class="tabs">
+    <button class="tab active" id="tab-math" aria-pressed="true" onclick="showSec('math')"><span class="subject-icon" aria-hidden="true">📐 </span>Математика <span class="badge" id="badge-math">0/0</span></button>
+    <button class="tab" id="tab-math2" aria-pressed="false" onclick="showSec('math2')"><span class="subject-icon" aria-hidden="true">📐 </span>Математика 2 <span class="badge" id="badge-math2">0/0</span></button>
+    <button class="tab" id="tab-physics" aria-pressed="false" onclick="showSec(physicsPart)"><span class="subject-icon" aria-hidden="true">⚛️ </span>Физика <span class="badge" id="badge-physics">0/79</span></button>
+  </div>
+
+  <div class="physics-parts" id="physics-parts" role="group" aria-label="Физика бөлімдері" hidden>
+    <button class="tab active" id="tab-phys" aria-pressed="true" onclick="showSec('phys')">1–40 сұрақ <span class="badge" id="badge-phys">0/40</span></button>
+    <button class="tab" id="tab-phys2" aria-pressed="false" onclick="showSec('phys2')">41–60 сұрақ <span class="badge" id="badge-phys2">0/20</span></button>
+    <button class="tab" id="tab-phys3" aria-pressed="false" onclick="showSec('phys3')">61–79 сұрақ <span class="badge" id="badge-phys3">0/19</span></button>
+  </div>
+  </nav>
+
+  <p class="hint" id="hint-math">💡 Әр ағылшын сұрақтың астында оның қазақша аудармасы тұрады. Сұрақты оқып, A/B/C/D нұсқаларынан жауапты таңдаңыз — жауаптан кейін дұрыс жауап пен түсіндірме ашылады.</p>
+
+  <p class="hint" id="hint-math2" hidden>💡 Бір дұрыс жауабы бар тапсырмада бір нұсқаны бас. Бірнеше дұрыс нұсқа болса, мәні бірдей дұрыс өрнектердің бәрін белгілеп, «Тексеру» түймесін бас.</p>
+
+  <p class="hint" id="hint-phys" hidden>💡 Бір дұрыс жауабы бар сұрақта бір нұсқаны бас. Бірнеше дұрыс жауабы бар сұрақта көрсетілген нұсқа санын белгілеп, «Тексеру» түймесін бас. Жауапты тексерген соң әр нұсқаның қазақша аудармасы мен дұрыс жауаптың түсіндірмесі ашылады.</p>
+
+  <section class="sec on" id="sec-math">
+    <p class="progress" id="prog-math"></p>
+    <div id="list-math"></div>
+    <div class="score-panel" id="score-math"></div>
+    <button class="btn" onclick="resetSec('math')">🔄 Математиканы қайта бастау</button>
+  </section>
+
+  <section class="sec" id="sec-math2">
+    <p class="progress" id="prog-math2"></p>
+    <div id="list-math2"></div>
+    <div class="score-panel" id="score-math2"></div>
+    <button class="btn" onclick="resetSec('math2')">🔄 Математика 2 тестін қайта бастау</button>
+  </section>
+
+  <section class="sec physics-section" id="sec-phys">
+    <p class="progress" id="prog-phys"></p>
+    <div id="list-phys"></div>
+    <div class="score-panel" id="score-phys"></div>
+    <button class="btn" onclick="resetSec('phys')">🔄 1-бөлімді қайта бастау</button>
+  </section>
+
+  <section class="sec physics-section" id="sec-phys2">
+    <p class="progress" id="prog-phys2"></p>
+    <div id="list-phys2"></div>
+    <div class="score-panel" id="score-phys2"></div>
+    <button class="btn" onclick="resetSec('phys2')">🔄 41–60 сұрақты қайта бастау</button>
+  </section>
+
+  <section class="sec physics-section" id="sec-phys3">
+    <p class="progress" id="prog-phys3"></p>
+    <div id="list-phys3"></div>
+    <div class="score-panel" id="score-phys3"></div>
+    <button class="btn" onclick="resetSec('phys3')">🔄 61–79 сұрақты қайта бастау</button>
+  </section>
+</div>
+
+<script>
+// ---------- math rendering helpers ----------
+function mat(rows, det){
+  let trs = '';
+  for (const r of rows) trs += '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>';
+  const side = det ? '<span class="bar"></span>' : '<span class="par">(</span>';
+  const side2 = det ? '<span class="bar"></span>' : '<span class="par">)</span>';
+  return '<span class="mat' + (det ? ' det' : '') + '">' + side + '<table>' + trs + '</table>' + side2 + '</span>';
+}
+function sq(x){ return '√<span class="rad">' + x + '</span>'; }
+function vec(x){ return '<span class="vec">' + x + '</span>'; }
+function frac(a,b){ return '<span class="frac"><span class="num">' + a + '</span><span class="den">' + b + '</span></span>'; }
+const sub = (s,i) => s + '<sub>' + i + '</sub>';
+
+// ---------- MATH DATA ----------
+const MATH = [
+{ en:"Calculate the determinant:",
+  fx: mat([[ '5','7'],['2','−3']], true),
+  opts:["29","−29","20","1"], ans:1,
+  kzq:"Детерминантты есептеңіз:",
+  kza:"5·(−3) − 7·2 = −15 − 14 = <b>−29</b>" },
+
+{ en:"Find the determinant of the matrix A:",
+  fx: "A = " + mat([['2','4'],['−3','−2']]) + " ,&nbsp; |A| = ?",
+  opts:["−4","8","12","−8"], ans:1,
+  kzq:"A матрицасының детерминантын табыңыз:",
+  kza:"|A| = 2·(−2) − 4·(−3) = −4 + 12 = <b>8</b>" },
+
+{ en:"Calculate the determinant:",
+  fx: mat([[ '1','2','3'],['−4','7','9'],['1','2','3']], true),
+  opts:["9","2","0","10"], ans:2,
+  kzq:"Детерминантты есептеңіз:",
+  kza:"1-ші және 3-ші жолдары бірдей → детерминант = <b>0</b>" },
+
+{ en:"Find the determinant of the matrix A:",
+  fx: "A = " + mat([['−2','1','1'],['6','3','2'],['4','−2','−2']]) + " ,&nbsp; |A| = ?",
+  opts:["10","0","−2","4"], ans:1,
+  kzq:"A матрицасының детерминантын табыңыз:",
+  kza:"|A| = −2·(−6+4) − 1·(−12−8) + 1·(−12−12) = 4 + 20 − 24 = <b>0</b>" },
+
+{ en:"Calculate the determinant:",
+  fx: mat([[ '1','0','3'],['4','2','−5'],['0','0','1']], true),
+  opts:["5","2","1","0"], ans:1,
+  kzq:"Детерминантты есептеңіз:",
+  kza:"Үшінші жол бойынша жіктеу: 1·(2·1 − (−5)·0) = <b>2</b>" },
+
+{ en:"What happens to a determinant when two rows or two columns are swapped?",
+  opts:["The value of the determinant is doubled",
+        "Its value is multiplied by −1",
+        "The value of the determinant is zero",
+        "The value of the determinant does not change"], ans:1,
+  kzq:"Детерминанттың екі жолының (немесе екі бағанының) орнын ауыстырсақ:",
+  kza:"Детерминанттың мәнін <b>−1-ге көбейтеміз</b>. Егер ол нөл болса, нөл болып қалады." },
+
+{ en:"Find the product of the matrices AB:",
+  fx: "A = " + mat([['1','2'],['1','1']]) + ",&nbsp; B = " + mat([['2','−1'],['2','−1']]),
+  opts:[ mat([['4','6'],['−2','−3']]), mat([['6','−3'],['4','−2']]), mat([['−2','4'],['−3','6']]), mat([['6','4'],['−3','−2']]) ], ans:1,
+  kzq:"Матрицалардың көбейтіндісін табыңыз: AB = ?",
+  kza:"AB = <b>" + mat([['6','−3'],['4','−2']]) + "</b> (1-ші жол × 1-ші баған: 1·2+2·2 = 6 т.б.)" },
+
+{ en:"Find the unit (identity) matrix:",
+  opts:[ mat([['0','1'],['1','0']]), mat([['1','0'],['0','1']]), mat([['1','1'],['1','1']]), mat([['0','0'],['0','0']]) ], ans:1,
+  kzq:"Бірлік матрицаны табыңыз:",
+  kza:"Бірлік матрица E — бұрыштық диагональда <b>1</b>, қалған элементтерінде <b>0</b> болады." },
+
+{ en:"Formula of the inverse matrix:",
+  opts:[
+    "A⁻¹ = Δ · (" + mat([[sub('A','11'),sub('A','21')],[sub('A','12'),sub('A','22')]]) + ")",
+    "A⁻¹ = " + frac("1","Δ") + " · (" + mat([[sub('A','22'),sub('A','12')],[sub('A','21'),sub('A','11')]]) + ")",
+    "A⁻¹ = " + frac("1","Δ") + " · (" + mat([[sub('A','11'),sub('A','21')],[sub('A','12'),sub('A','22')]]) + ")",
+    "A⁻¹ = −" + frac("1","Δ") + " · (" + mat([[sub('A','11'),sub('A','21')],[sub('A','12'),sub('A','22')]]) + ")"], ans:2,
+  kzq:"Кері матрицаның формуласы:",
+  kza:"A⁻¹ = <b>" + frac("1","Δ") + " · (алгебралық толықтырулар матрицасының транспонаты)</b>" },
+
+{ en:"When is the inverse matrix not found?",
+  opts:["If the determinant is not zero","If the determinant is zero",
+        "If the determinant is equal to one",
+        "When finding the inverse matrix, the determinant is not needed"], ans:1,
+  kzq:"Кері матрица қашан табылмайды?",
+  kza:"Детерминант <b>нөлге тең болғанда</b> (Δ = 0) кері матрица бар емес." },
+
+{ en:"The system of linear equations: a₁x₁+b₁y₁=c₁, a₂x₁+b₂y₂=c₂. Find the determinant of the system:",
+  opts:[ mat([['a₂','b₂'],['a₁','b₁']], true), mat([['a₁','b₁'],['a₂','b₂']], true),
+         mat([['a₁','b₂'],['a₂','b₁']], true), mat([['c₁','b₁'],['c₂','b₂']], true) ], ans:1,
+  kzq:"Сызықтық теңдеулер жүйесі берілген. Жүйенің детерминанты қалай жазылады?",
+  kza:"Жүйенің (бастапқы) детерминанты — коэффициенттер матрицасының детерминанты: <b>" + mat([['a₁','b₁'],['a₂','b₂']], true) + "</b>" },
+
+{ en:"The system of linear equations must be solved by Kramer's rule:",
+  fx:"2x₁ + 3x₂ = 1 ,&nbsp;&nbsp; 3x₁ + 5x₂ = 4",
+  opts:["(−7; 5)","(7; 5)","(7; −5)","(−7; −5)"], ans:0,
+  kzq:"Крамер ережесі бойынша сызықтық теңдеулер жүйесін шешіңіз:",
+  kza:"Δ = 2·5−3·3 = 1, Δx₁ = |1 3; 4 5| = −7, Δx₂ = |2 1; 3 4| = 5 → x₁ = −7, x₂ = 5, жауап: <b>(−7; 5)</b>" },
+
+{ en:"Find the determinant of the system of equations:",
+  fx:"3x₁ + x₂ = 4 ,&nbsp;&nbsp; 2x₁ + 4x₂ = 1",
+  opts:["0","10","5","−5"], ans:1,
+  kzq:"Теңдеулер жүйесінің детерминантын табыңыз:",
+  kza:"Δ = 3·4 − 1·2 = 12 − 2 = <b>10</b>" },
+
+{ en:"Find the solution of the system of equations:",
+  fx:"3x₁ + x₂ = 4 ,&nbsp;&nbsp; 2x₁ + 4x₂ = 1",
+  opts:["(1; −5)","(−1,5; −2)","(1,5; −0,5)","(5; 1)"], ans:2,
+  kzq:"Теңдеулер жүйесінің шешімін табыңыз:",
+  kza:"Δ = 10, Δx₁ = 15, Δx₂ = −5 → x₁ = 1,5; x₂ = −0,5 → <b>(1,5; −0,5)</b>" },
+
+{ en:"Find the determinant of the system of equations:",
+  fx:"5x₁ − y₁ − z₁ = 0 ,&nbsp; x₁ + 2y₁ + 3z₁ = 14 ,&nbsp; 4x₁ + 3y₁ + 2z₁ = 16",
+  opts:["−5","−30","0","10"], ans:1,
+  kzq:"Теңдеулер жүйесінің детерминантын табыңыз:",
+  kza:"Δ = 5·(4−9) + 1·(2−12) − 1·(3−8) = −25 − 10 + 5 = <b>−30</b>" },
+
+{ en:"Points A(1;3;−5), B(−2;0;4) are given. Find the vector " + vec("AB") + ".",
+  opts:["(−1; −2; −1)","(3; 3; −9)","(−3; −3; 9)","(12; −3; −2)"], ans:2,
+  kzq:"A(1;3;−5) және B(−2;0;4) нүктелері берілген. " + vec("AB") + " векторын табыңыз.",
+  kza:vec("AB") + " = B − A = (−2−1; 0−3; 4−(−5)) = <b>(−3; −3; 9)</b>" },
+
+{ en:"Find the complanar condition of vectors:",
+  opts:["a·b = 0","(a×b)·c = 1","(a×b)·c = 0","(a×b) = −(b×a)"], ans:2,
+  kzq:"Векторлардың компланар (бір жазықтықта) болу шарты:",
+  kza:"Үш вектор компланар болуы үшін олардың <b>аралас көбейтіндісі нөлге тең болуы керек: (a×b)·c = 0</b>" },
+
+{ en:"What condition makes two nonzero vectors perpendicular?",
+  opts:["a·b = 0","(a×b)·c = 0","a×b = 1","(a×b) = −(b×a)"], ans:0,
+  kzq:"Нөлден өзгеше екі вектордың перпендикуляр болу шарты қандай?",
+  kza:"Векторлар перпендикуляр болуы үшін олардың <b>скалярлық көбейтіндісі нөлге тең болуы керек: a·b = 0</b>" },
+
+{ en:"Collinear vectors are:",
+  opts:["Equal vectors","Complanar vectors","Vectors lying along one or parallel lines","Zero vectors"], ans:2,
+  kzq:"Коллинеар векторлар дегеніміз:",
+  kza:"<b>Бір түзуде немесе параллель түзулерде жататын векторлар</b>" },
+
+{ en:"a = (3; 4; −5). Find the length of the vector.",
+  opts:["25","12","30",sq("50")], ans:3,
+  kzq:"a = (3; 4; −5) векторының ұзындығын (модулін) табыңыз.",
+  kza:"|a| = " + sq("3² + 4² + (−5)²") + " = " + sq("9 + 16 + 25") + " = <b>" + sq("50") + "</b>" },
+
+{ en:"a = (0; 2; −3), b = (1; 4; 0). Find the vector product of the vectors (a×b).",
+  opts:["(−1; −2; −1)","(12; −3; −2)","(1; 2; 1)","(−3; −3; 9)"], ans:1,
+  kzq:"a = (0; 2; −3) және b = (1; 4; 0) векторларының векторлық көбейтіндісін табыңыз (a×b).",
+  kza:"a×b = (2·0−(−3)·4; (−3)·1−0·0; 0·4−2·1) = <b>(12; −3; −2)</b>" },
+
+{ en:"a = (2; 3; −2), b = (1; −1; 0). Find the scalar product of its vectors (a·b).",
+  opts:["0","2","−3","−1"], ans:3,
+  kzq:"a = (2; 3; −2) және b = (1; −1; 0) векторларының скалярлық көбейтіндісін табыңыз (a·b).",
+  kza:"a·b = 2·1 + 3·(−1) + (−2)·0 = 2 − 3 + 0 = <b>−1</b>" },
+
+{ en:"Points A(1;3;−5), B(−2;0;4) are given. Find the length of the vector " + vec("AB") + ".",
+  opts:["9",sq("99"),"0","99"], ans:1,
+  kzq:"A(1;3;−5) және B(−2;0;4) нүктелері берілген. " + vec("AB") + " векторының ұзындығын табыңыз.",
+  kza:vec("AB") + " = (−3;−3;9), |" + vec("AB") + "| = " + sq("9+9+81") + " = <b>" + sq("99") + "</b>" },
+
+{ en:"Find the product of the matrices:",
+  fx: mat([["−1","3"]]) + " · " + mat([["−1"],["2"],["3"]]) + " = ?",
+  opts:["No solution", mat([["0","−1"],["0","−2"]]), "(−1; −2)", mat([["−3","0"],["5","0"]])], ans:0,
+  kzq:"Матрицалардың көбейтіндісін табыңыз:",
+  kza:"Бірінші матрица 1×2, екіншісі 3×1. Ішкі өлшемдер сәйкес келмейді (2 ≠ 3) → көбейтінді анықталмайды, <b>шешімі жоқ</b>." },
+
+{ en:"A = " + mat([["2","4"],["−3","−2"]]) + ", find the minor M" + sub("","21") + " of the element a" + sub("","21") + ".",
+  opts:["−4","4","2","−2"], ans:1,
+  kzq:"A матрицасындағы a₂₁ элементінің минорын (M₂₁) табыңыз.",
+  kza:"2-ші жол мен 1-ші бағанды алып тастағанда <b>4</b> қалады: M₂₁ = 4." },
+
+{ en:"A = " + mat([["2","4"],["−3","−2"]]) + ", find the minor M" + sub("","22") + " of the element a" + sub("","22") + ".",
+  opts:["2","4","−3","−2"], ans:0,
+  kzq:"A матрицасындағы a₂₂ элементінің минорын (M₂₂) табыңыз.",
+  kza:"2-ші жол мен 2-ші бағанды алып тастағанда <b>2</b> қалады: M₂₂ = 2." },
+
+{ en:"A = " + mat([["2","4"],["−3","−2"]]) + ", find the algebraic complement A" + sub("","21") + " of the element a" + sub("","21") + ".",
+  opts:["4","−4","−2","2"], ans:1,
+  kzq:"A матрицасындағы a₂₁ элементінің алгебралық толықтыруын (A₂₁) табыңыз.",
+  kza:"A₂₁ = (−1)^(2+1)·M₂₁ = −1·4 = <b>−4</b>." },
+
+{ en:"A = " + mat([["−2","1","1"],["6","3","2"],["4","−2","−2"]]) + ", find A" + sub("","23") + " .",
+  opts:["−12","0","12","−2"], ans:1,
+  kzq:"A матрицасындағы a₂₃ элементінің алгебралық толықтыруын (A₂₃) табыңыз.",
+  kza:"M₂₃ = (−2)(−2) − 1·4 = 4 − 4 = 0 → A₂₃ = (−1)⁵·0 = <b>0</b>." },
+
+{ en:"A = " + mat([["−2","1","1"],["6","3","2"],["4","−2","−2"]]) + ", find the minor M" + sub("","33") + " .",
+  opts:["−12","12","−6","6"], ans:0,
+  kzq:"A матрицасындағы a₃₃ элементінің минорын (M₃₃) табыңыз.",
+  kza:"M₃₃ = (−2)·3 − 1·6 = −6 − 6 = <b>−12</b>." },
+
+{ en:"Write the algebraic complement of element a₂₃ in the determinant:",
+  fx: mat([["1","2","3"],["5","6","0"],["−1","4","7"]], true),
+  opts:["6","−6","−2","2"], ans:1,
+  kzq:"Детерминанттағы a₂₃ элементінің алгебралық толықтыруын жазыңыз:",
+  kza:"M₂₃ = 1·4 − 2·(−1) = 4 + 2 = 6, A₂₃ = (−1)⁵·6 = <b>−6</b>." },
+
+{ en:"A = " + mat([["1","3","−5"],["0","2","0"],["0","4","0"]]) + ", calculate the inverse matrix.",
+  opts:[ "A⁻¹ = " + mat([["1","0","0"],["0","1","0"],["0","0","1"]]),
+         "The inverse matrix does not exist (det A = 0)",
+         "A⁻¹ = " + mat([["1","−3","5"],["0","1","0"],["0","0","1"]]),
+         "A⁻¹ = " + mat([["0","1","0"],["0","0","1"],["1","0","0"]])], ans:1,
+  kzq:"A матрицасының кері матрицасын есептеңіз:",
+  kza:"Δ = 1·(2·0 − 0·4) − 3·(0·0 − 0·0) + (−5)·(0·4 − 2·0) = 0 → Δ = 0 болғандықтан <b>кері матрица бар емес</b>." },
+
+{ en:"For the system 3x₁+x₂=4, 2x₁+4x₂=1 find Δx₁ (Kramer's rule).",
+  fx: "3x₁ + x₂ = 4 ,&nbsp; 2x₁ + 4x₂ = 1 ,&nbsp;&nbsp; Δx₁ = ?",
+  opts:["10","15","−5","5"], ans:1,
+  kzq:"Крамер ережесі бойынша жүйенің Δx₁ детерминантын табыңыз:",
+  kza:"Δx₁ = " + mat([["4","1"],["1","4"]], true) + " = 16 − 1 = <b>15</b>." },
+
+{ en:"a = (2; 1; −2), b = (0; 1; 0). Find the scalar product of its vectors.",
+  opts:["0","2","1","−2"], ans:2,
+  kzq:"a = (2; 1; −2), b = (0; 1; 0) векторларының скалярлық көбейтіндісін табыңыз.",
+  kza:"a·b = 2·0 + 1·1 + (−2)·0 = <b>1</b>." },
+
+{ en:"Specify the formula for the length of the vector a = (x; y; z):",
+  opts:["|a| = x²+y²+z²","|a| = " + sq("x² + y² + z²"),"|a| = " + sq("x·y·z"),"|a| = (x+y+z)²"], ans:1,
+  kzq:"Вектордың ұзындығы (модулі) формуласын көрсетіңіз:",
+  kza:"|a| = <b>" + sq("x² + y² + z²") + "</b> (Пифагор теоремасының кеңейтілген түрі)." },
+
+{ en:"a = 2i + 5j − 6k. Find the length of the vector.",
+  opts:[sq("55"),"8",sq("65"),"65"], ans:2,
+  kzq:"a = 2i + 5j − 6k векторының ұзындығын табыңыз.",
+  kza:"|a| = " + sq("2² + 5² + (−6)²") + " = " + sq("4 + 25 + 36") + " = <b>" + sq("65") + "</b>." },
+
+{ en:"a = (2; 1; −2), b = (0; 1; 0). Find a − b.",
+  opts:["(−2; 0; 2)","(2; 2; −2)","(2; 0; −2)","(0; 0; 0)"], ans:2,
+  kzq:"a − b айырмасы неге тең?",
+  kza:"a − b = (2−0; 1−1; −2−0) = <b>(2; 0; −2)</b>." },
+
+{ en:"The modulus of the vector product of two vectors is equal to:",
+  opts:["|a|·|b|·cos φ","|a| + |b|","|a|·|b|·sin φ","|a|·|b|"], ans:2,
+  kzq:"Екі вектордың векторлық көбейтіндісінің модулі неге тең?",
+  kza:"|a×b| = <b>|a|·|b|·sin φ</b>, мұндағы φ — векторлар арасындағы бұрыш." },
+
+{ en:"a = i − 2j + 3k. Find the length of the vector.",
+  opts:[sq("17"),"14",sq("14"),sq("65")], ans:2,
+  kzq:"a = i − 2j + 3k векторының ұзындығын табыңыз.",
+  kza:"|a| = " + sq("1 + 4 + 9") + " = <b>" + sq("14") + "</b>." },
+
+{ en:"a = 2i + 3j − 2k. Find the length of the vector.",
+  opts:[sq("17"),sq("14"),sq("65"),"0"], ans:0,
+  kzq:"a = 2i + 3j − 2k векторының ұзындығын табыңыз.",
+  kza:"|a| = " + sq("4 + 9 + 4") + " = <b>" + sq("17") + "</b>." },
+
+{ en:"Calculate the determinant:",
+  fx: mat([["1","20"],["1","2"]], true),
+  opts:["29","−18","20","1"], ans:1,
+  kzq:"Детерминантты есептеңіз:",
+  kza:"1·2 − 20·1 = 2 − 20 = <b>−18</b>." },
+
+{ en:"Calculate the determinant:",
+  fx: mat([["7","3"],["−3","13"]], true),
+  opts:["100",sq("100"),"15","29"], ans:0,
+  kzq:"Детерминантты есептеңіз:",
+  kza:"7·13 − 3·(−3) = 91 + 9 = 100 = <b>10·10</b>." },
+
+{ en:"Calculate the determinant:",
+  fx: mat([["3","1","5"],["10","3","16"],["4","2","6"]], true),
+  opts:["10","2","−5","5"], ans:1,
+  kzq:"Детерминантты есептеңіз:",
+  kza:"3(18−32) − 1(60−64) + 5(20−12) = −42 + 4 + 40 = <b>2</b>." },
+
+{ en:"Calculate the determinant:",
+  fx: mat([["0","2","0"],["3","1","−1"],["0","8","0"]], true),
+  opts:["12","0","1","2"], ans:1,
+  kzq:"Детерминантты есептеңіз:",
+  kza:"1-ші баған бойынша жіктеу: 0 − 3·(0 − 0) + 0 = <b>0</b>." },
+
+{ en:"A = " + mat([["1","−2","1"],["6","3","2"],["−2","4","−2"]]) + " ,&nbsp; |A| = ?",
+  fx:"",
+  opts:["10","0","−2","1"], ans:1,
+  kzq:"A матрицасының детерминантын табыңыз:",
+  kza:"|A| = 1·(−6−8) + 2·(−12+4) + 1·(24+6) = −14 − 16 + 30 = <b>0</b>." },
+
+{ en:"a = (3; 4; 10). Find the length of the vector.",
+  opts:["15",sq("125"),"25","12"], ans:1,
+  kzq:"a = (3; 4; 10) векторының ұзындығын табыңыз.",
+  kza:"|a| = " + sq("9 + 16 + 100") + " = " + sq("125") + " = <b>5" + sq("5") + "</b>." },
+
+{ en:"a = 2i + 2j − k. Find the length of the vector.",
+  opts:["3",sq("17"),"1",sq("65")], ans:0,
+  kzq:"a = 2i + 2j − k векторының ұзындығын табыңыз.",
+  kza:"|a| = " + sq("4 + 4 + 1") + " = " + sq("9") + " = <b>3</b>." },
+
+{ en:"Points A(0;4;−5), B(−2;0;3) are given. Find the length of the vector " + vec("AB") + ".",
+  opts:["lg10",sq("84"),"11","9"], ans:1,
+  kzq:"A(0;4;−5) және B(−2;0;3) нүктелері берілген. " + vec("AB") + " векторының ұзындығын табыңыз.",
+  kza:vec("AB") + " = (−2;−4;8), |" + vec("AB") + "| = " + sq("4+16+64") + " = <b>" + sq("84") + " = 2" + sq("21") + "</b>." },
+
+{ en:"a = (1; 0; 0). Find the length of the vector.",
+  opts:["25","1","12","30"], ans:1,
+  kzq:"a = (1; 0; 0) векторының ұзындығын табыңыз.",
+  kza:"|a| = " + sq("1 + 0 + 0") + " = <b>1</b> (cos 0° = 1)." },
+
+{ en:"a = j − 2k. Find the length of the vector.",
+  opts:[sq("5"),sq("14"),"1",sq("65")], ans:0,
+  kzq:"a = j − 2k векторының ұзындығын табыңыз.",
+  kza:"|a| = " + sq("0 + 1 + 4") + " = <b>" + sq("5") + "</b>." },
+
+{ en:"a = (2; 10; −2), b = (1; −1; 0). Find the scalar product of its vectors.",
+  opts:["0","−8","2","−3"], ans:1,
+  kzq:"a = (2; 10; −2), b = (1; −1; 0) векторларының скалярлық көбейтіндісін табыңыз.",
+  kza:"a·b = 2·1 + 10·(−1) + (−2)·0 = 2 − 10 = <b>−8</b>." },
+
+{ en:"Points A(1;3;5), B(−3;0;5) are given. Find the length of the vector " + vec("AB") + ".",
+  opts:["9","5",sq("15"),"0"], ans:1,
+  kzq:"A(1;3;5) және B(−3;0;5) нүктелері берілген. " + vec("AB") + " векторының ұзындығын табыңыз.",
+  kza:vec("AB") + " = (−4;−3;0), |" + vec("AB") + "| = " + sq("16+9+0") + " = " + sq("25") + " = <b>5</b>." },
+
+{ en:"Points A(1;0;1), B(−1;0;5) are given. Find the length of the vector " + vec("AB") + ".",
+  opts:["2" + sq("5"),"9","1","0"], ans:0,
+  kzq:"A(1;0;1) және B(−1;0;5) нүктелері берілген. " + vec("AB") + " векторының ұзындығын табыңыз.",
+  kza:vec("AB") + " = (−2;0;4), |" + vec("AB") + "| = " + sq("4+0+16") + " = " + sq("20") + " = <b>2" + sq("5") + "</b>." },
+
+{ en:"A = " + mat([["−2","1","1"],["6","3","2"],["4","−2","−2"]]) + ", find A" + sub("","23") + " .",
+  opts:["1","0","−8","8"], ans:1,
+  kzq:"A матрицасындағы a₂₃ элементінің алгебралық толықтыруын табыңыз.",
+  kza:"M₂₃ = (−2)(−2) − 1·4 = 0 → A₂₃ = (−1)⁵·0 = <b>0</b>." },
+
+{ en:"Points A(3;8;5), B(−3;0;5) are given. Find the length of the vector " + vec("AB") + ".",
+  opts:["11","10","9","0"], ans:1,
+  kzq:"A(3;8;5) және B(−3;0;5) нүктелері берілген. " + vec("AB") + " векторының ұзындығын табыңыз.",
+  kza:vec("AB") + " = (−6;−8;0), |" + vec("AB") + "| = " + sq("36+64") + " = " + sq("100") + " = <b>10</b>." },
+
+{ en:"Points A(3;0;5), B(−3;0;5) are given. Find the length of the vector " + vec("AB") + ".",
+  opts:["6","11","9","0"], ans:0,
+  kzq:"A(3;0;5) және B(−3;0;5) нүктелері берілген. " + vec("AB") + " векторының ұзындығын табыңыз.",
+  kza:vec("AB") + " = (−6;0;0), |" + vec("AB") + "| = <b>6</b> (18/3 = 6)." },
+
+{ en:"A = " + mat([["1","2"],["−1","3"]]) + ". Find the product of the matrix by the number k = 3.",
+  opts:[ mat([["3","2"],["−1","9"]]), mat([["3","6"],["−3","9"]]), mat([["1","6"],["−1","3"]]), mat([["3","6"],["3","9"]])], ans:1,
+  kzq:"A матрицасының санмен көбейтіндісін табыңыз: k = 3.",
+  kza:"Сан матрица элементтерінің әрқайсысына көбейтіледі: 3A = <b>" + mat([["3","6"],["−3","9"]]) + "</b>." },
+
+{ en:"A = " + mat([["−2","1"],["3","−4"]]) + ", B = " + mat([["4","−2"],["6","−3"]]) + ". Find the product of the matrices AB.",
+  opts:[ mat([["2","−1"],["12","−6"]]), mat([["−8","1"],["12","6"]]), mat([["−2","1"],["−12","6"]]), mat([["2","1"],["−12","−6"]])], ans:2,
+  kzq:"А және В матрицаларының көбейтіндісін табыңыз: AB = ?",
+  kza:"Мысалы, 1-ші жол × 1-ші баған: (−2)·4 + 1·6 = −8 + 6 = −2; 2-ші жол × 2-ші баған: 3·(−2) + (−4)·(−3) = −6 + 12 = 6 т.б. → AB = <b>" + mat([["−2","1"],["−12","6"]]) + "</b>." },
+
+{ en:"A = " + mat([["−2","1"],["3","−4"]]) + ", B = " + mat([["4","−2"],["6","−3"]]) + ". Find the difference of the matrices: B − A.",
+  opts:[ mat([["−6","3"],["−3","−1"]]), mat([["6","3"],["3","−1"]]), mat([["6","−3"],["3","1"]]), mat([["−2","−3"],["9","1"]])], ans:2,
+  kzq:"Матрицалардың айырмасын табыңыз: B − A = ?",
+  kza:"B − A = <b>" + mat([["4−(−2)","−2−1"],["6−3","−3−(−4)"]]) + " = " + mat([["6","−3"],["3","1"]]) + "</b>." },
+
+{ en:"Find the product of the matrices:",
+  fx: mat([["1","2"]]) + " · " + mat([["−1","0"],["2","4"]]) + " = ?",
+  opts:[ mat([["0","−1"],["0","−2"]]), "(−1; −2)", mat([["−1","14"],["−7","34"]]), "(3; 8)"], ans:3,
+  kzq:"Матрицалардың көбейтіндісін табыңыз:",
+  kza:"(1 2)·" + mat([["−1","0"],["2","4"]]) + " = (1·(−1)+2·2; 1·0+2·4) = <b>(3; 8)</b>." },
+
+{ en:"a = (4; 1; −2), b = (0; 1; 0). Find the scalar product of its vectors.",
+  opts:["0","1","4","−2"], ans:1,
+  kzq:"a = (4; 1; −2), b = (0; 1; 0) векторларының скалярлық көбейтіндісін табыңыз.",
+  kza:"a·b = 4·0 + 1·1 + (−2)·0 = <b>1</b>." },
+
+{ en:"a = (4; 3; −2), b = (0; 1; 0). Find the scalar product of its vectors.",
+  opts:["0","4","3","−2"], ans:2,
+  kzq:"a = (4; 3; −2), b = (0; 1; 0) векторларының скалярлық көбейтіндісін табыңыз.",
+  kza:"a·b = 4·0 + 3·1 + (−2)·0 = <b>3</b>." },
+
+{ en:"a = (6; 0; 0). Find the length of the vector.",
+  opts:["15","6","12","30"], ans:1,
+  kzq:"a = (6; 0; 0) векторының ұзындығын табыңыз.",
+  kza:"|a| = " + sq("36 + 0 + 0") + " = <b>6</b>." },
+
+{ en:"a = 2i + j − 2k. Find the length of the vector.",
+  opts:["3",sq("17"),sq("14"),sq("65")], ans:0,
+  kzq:"a = 2i + j − 2k векторының ұзындығын табыңыз.",
+  kza:"|a| = " + sq("4 + 1 + 4") + " = " + sq("9") + " = <b>3</b>." },
+
+{ en:"Calculate the determinant:",
+  fx: mat([["2","1","−3"],["4","−2","5"],["1","−1","−4"]], true),
+  opts:["51","53","−17","−53"], ans:1,
+  kzq:"Детерминантты есептеңіз:",
+  kza:"2·((−2)(−4)−5·(−1)) − 1·(4·(−4)−5·1) + (−3)·(4·(−1)−(−2)·1) = 26 + 21 + 6 = <b>53</b>." },
+
+{ en:"A = " + mat([["2","4"],["−3","−2"]]) + ", find the algebraic complement A" + sub("","22") + " .",
+  opts:["−2","4","−3","2"], ans:3,
+  kzq:"A матрицасындағы a₂₂ элементінің алгебралық толықтыруын табыңыз.",
+  kza:"A₂₂ = (−1)^(2+2)·M₂₂ = +2 = <b>2</b> (жұп орын → таңба өзгермейді)." },
+
+{ en:"A = " + mat([["0","1","1"],["6","3","2"],["4","−2","2"]]) + ", find A" + sub("","23") + " .",
+  opts:["4","0","2","8"], ans:0,
+  kzq:"A матрицасындағы a₂₃ элементінің алгебралық толықтыруын табыңыз.",
+  kza:"M₂₃ = 0·(−2) − 1·4 = −4 → A₂₃ = (−1)⁵·(−4) = <b>4</b>." },
+
+{ en:"A = " + mat([["−2","1","1"],["6","3","2"],["4","−2","−2"]]) + ", find the minor M" + sub("","11") + " .",
+  opts:["−8","−2","−3","−6"], ans:1,
+  kzq:"A матрицасындағы a₁₁ элементінің минорын табыңыз.",
+  kza:"M₁₁ = 3·(−2) − 2·(−2) = −6 + 4 = <b>−2</b>." },
+
+{ en:"Calculate the determinant:",
+  fx: mat([["4","8"],["3","6"]], true),
+  opts:["32","24","0","48"], ans:2,
+  kzq:"Детерминантты есептеңіз:",
+  kza:"4·6 − 8·3 = 24 − 24 = <b>0</b> (бағандар пропорционал: 8 = 2·4, 6 = 2·3)." },
+
+{ en:"Calculate the determinant:",
+  fx: mat([["1","2","3"],["0","5","2"],["0","2","5"]], true),
+  opts:["6","11","16","21"], ans:3,
+  kzq:"Детерминантты есептеңіз:",
+  kza:"1-ші баған бойынша: 1·(5·5 − 2·2) + 0 + 0 = 25 − 4 = <b>21</b>." }
+];
+
+// ---------- PHYSICS DATA ----------
+const PHYS = [
+  {"en":"What is the ideal gas law equation?","opts":["pV = nR/T","pT = nRV","pV = nRT","p = nRVT"],"ans":2,"kzq":"Идеал газ күйінің теңдеуі қандай?","kza":"<b>pV = nRT</b><br>Қысым мен көлемнің көбейтіндісі зат мөлшері, газ тұрақтысы және Кельвинмен алынған температураның көбейтіндісіне тең.","optsKz":["pV = nR/T","pT = nRV","pV = nRT","p = nRVT"]},
+  {"en":"Which of the following gases behaves closest to an ideal gas at room temperature?","opts":["Helium","Ammonia","Water vapor","Sulfur dioxide"],"ans":0,"kzq":"Бөлме температурасында және бірдей төмен қысымда қай газ идеал газға ең жақын?","kza":"<b>Helium</b><br>Гелий атомдары бір-бірін әлсіз тартады. Сондықтан төмен қысымда гелийдің қасиеттері идеал газ моделіне жақын.","note":"Compare the gases at the same low pressure.","optsKz":["Гелий","Аммиак","Су буы","Күкірт диоксиді"]},
+  {"en":"In the kinetic theory of gases, the average kinetic energy of a gas molecule is proportional to:","opts":["Molar mass","Container volume","Number of molecules","Absolute temperature"],"ans":3,"kzq":"Идеал газ молекуласының орташа ілгерілемелі кинетикалық энергиясы неге пропорционал?","kza":"<b>Absolute temperature</b><br>Бір молекуланың орташа ілгерілемелі кинетикалық энергиясы 3kT/2-ге тең. T Кельвинмен өлшенеді.","note":"Consider the average translational kinetic energy in an ideal gas.","optsKz":["Молярлық масса","Ыдыстың көлемі","Молекулалар саны","Абсолют температура"]},
+  {"en":"What is the relationship between heat and work in the first law of thermodynamics?","opts":["ΔU = Q + W, where W is work done by the system","ΔU = Q − W, where W is work done by the system","ΔU = QW","Q and W are always equal"],"ans":1,"kzq":"Бірінші заң бойынша жылу, жұмыс және ішкі энергия өзгерісі қалай байланысады?","kza":"<b>ΔU = Q − W, where W is work done by the system</b><br>Жүйеге берілген жылу Q оң деп алынады. Жүйе сыртқы ортаға W жұмыс істегенде, ішкі энергия ΔU = Q − W шамасына өзгереді.","optsKz":["ΔU = Q + W, мұнда W — жүйенің істеген жұмысы","ΔU = Q − W, мұнда W — жүйенің істеген жұмысы","ΔU = QW","Q мен W әрқашан тең"]},
+  {"en":"What happens to the speed of molecules when the temperature increases?","opts":["It decreases","It increases","It stays the same","It becomes zero"],"ans":1,"kzq":"Температура көтерілгенде молекулалардың орташа жылдамдығы қалай өзгереді?","kza":"<b>It increases</b><br>Температура өскенде молекулалардың орташа кинетикалық энергиясы мен орташа жылдамдығы артады.","note":"Compare the average molecular speed in the same gas.","optsKz":["Азаяды","Артады","Өзгермейді","Нөлге тең болады"]},
+  {"en":"What temperature on the Celsius scale corresponds to absolute zero (0 K)?","opts":["−100 °C","−273.15 °C","0 °C","273.15 °C"],"ans":1,"kzq":"Цельсий шкаласында абсолют нөл неше градусқа тең?","kza":"<b>−273.15 °C</b><br>Абсолют нөл 0 K-ге тең. Цельсий шкаласында бұл −273,15 °C.","note":"0 K is the lower limit of the thermodynamic temperature scale.","optsKz":["−100 °C","−273,15 °C","0 °C","273,15 °C"]},
+  {"en":"What is the cause of Brownian motion?","opts":["Uneven collisions with surrounding molecules","Gravity alone","A constant flow in one direction","A continuous increase in the particle’s mass"],"ans":0,"kzq":"Броундық қозғалыс неден пайда болады?","kza":"<b>Uneven collisions with surrounding molecules</b><br>Сұйықтың не газдың молекулалары ұсақ бөлшекпен әр бағыттан соқтығысады. Соққы тең болмағандықтан, бөлшек ретсіз қозғалады.","optsKz":["Қоршаған орта молекулаларының әр жақтан бірдей соқтықпауы","Тек ауырлық күші","Бір бағыттағы тұрақты ағын","Бөлшек массасының үнемі артуы"]},
+  {"en":"What happens to the volume of a gas when you heat it at constant pressure?","opts":["It decreases","It stays the same","It immediately doubles","It increases"],"ans":3,"kzq":"Қысым тұрақты кезде газды қыздырса, оның көлемі қалай өзгереді?","kza":"<b>It increases</b><br>Газ мөлшері мен қысым тұрақты болса, көлем Кельвинмен өлшенген температураға тура пропорционал.","note":"Assume a fixed amount of ideal gas.","optsKz":["Азаяды","Өзгермейді","Бірден екі есе артады","Артады"]},
+  {"en":"Which of the following substances will likely have the highest specific heat capacity?","opts":["Liquid water","Aluminum","Iron","Copper"],"ans":0,"kzq":"Бөлме температурасында қай заттың меншікті жылусыйымдылығы ең үлкен?","kza":"<b>Liquid water</b><br>Осы заттардың ішінде бірдей массаны бірдей температураға қыздыру үшін суға ең көп жылу қажет.","note":"Compare the substances near room temperature.","optsKz":["Сұйық су","Алюминий","Темір","Мыс"]},
+  {"en":"Which of the following equations represents the relationship between heat and temperature change in a substance?","opts":["Q = m/(cΔT)","Q = mc/ΔT","Q = mcΔT","Q = cΔT/m"],"ans":2,"kzq":"Фазалық ауысу болмаған кезде берілген жылу мен температура өзгерісін қай теңдеу байланыстырады?","kza":"<b>Q = mcΔT</b><br>Q = mcΔT формуласында m — масса, c — меншікті жылусыйымдылық, ΔT — температураның өзгерісі.","note":"Assume there is no phase transition.","optsKz":["Q = m/(cΔT)","Q = mc/ΔT","Q = mcΔT","Q = cΔT/m"]},
+  {"en":"What happens to water at 100°C under normal atmospheric pressure?","opts":["It freezes","It reaches its maximum density","It reaches its normal boiling point","It stops evaporating"],"ans":2,"kzq":"Қалыпты атмосфералық қысымда су 100 °C-қа жеткенде не болады?","kza":"<b>It reaches its normal boiling point</b><br>1 атмосфера қысымда таза судың қайнау температурасы шамамен 100 °C.","optsKz":["Мұзға айналады","Тығыздығы ең үлкен мәнге жетеді","Қалыпты қайнау температурасына жетеді","Булануы тоқтайды"]},
+  {"en":"Which of the following gases is considered to be an ideal gas under most conditions?","opts":["Ammonia","Helium","Water vapor","Sulfur dioxide"],"ans":1,"kzq":"Қай газ кәдімгі жағдайда идеал газ моделіне жақсы жуықтайды?","kza":"<b>Helium</b><br>Берілген нұсқалардың ішінде гелий идеал газға жақсы жуықтайды. Гелий атомдарының өзара тартылысы әлсіз. Өте жоғары қысымда немесе төмен температурада бұл жуықтау нашарлайды.","note":"Compare these gases at room temperature and low pressure.","optsKz":["Аммиак","Гелий","Су буы","Күкірт диоксиді"]},
+  {"en":"Which quantity does the ideal gas law assume is constant in a closed system?","opts":["Amount of gas in moles (n)","Pressure (p)","Volume (V)","Temperature (T)"],"ans":0,"kzq":"Герметикалық ыдыстағы реакцияға түспейтін газ үшін pV = nRT теңдеуіндегі қай шама тұрақты?","kza":"<b>Amount of gas in moles (n)</b><br>Газ ыдысқа кіріп-шықпаса және реакция жүрмесе, оның зат мөлшері n өзгермейді.","note":"Assume the sealed sample does not react.","optsKz":["Газдың зат мөлшері (n)","Қысым (p)","Көлем (V)","Температура (T)"]},
+  {"en":"The molar heat capacity of an ideal gas depends on:","opts":["Container color","Sample mass alone","Gravitational acceleration alone","Molecular degrees of freedom and the heating conditions"],"ans":3,"kzq":"Cₚ мен Cᵥ айырмасын ескергенде, идеал газдың молярлық жылусыйымдылығы неге тәуелді?","kza":"<b>Molecular degrees of freedom and the heating conditions</b><br>Молекуланың еркіндік дәрежелері энергияның қалай бөлінетінін анықтайды. Газды тұрақты қысымда және тұрақты көлемде қыздыруға қажет жылу әртүрлі.","note":"Consider both the molecular degrees of freedom and whether pressure or volume is held constant.","optsKz":["Ыдыстың түсі","Тек үлгінің массасы","Тек еркін түсу үдеуі","Молекулалардың еркіндік дәрежелері және қыздыру шарттары"]},
+  {"en":"In an adiabatic process, the change in internal energy is equal to:","opts":["W","−W","Q + W","0 in every case"],"ans":1,"kzq":"W газдың өзі істеген жұмыс болса, адиабаталық процесте ΔU неге тең?","kza":"<b>−W</b><br>Адиабаталық процесте Q = 0. Термодинамиканың бірінші заңы бойынша ΔU = Q − W, демек ΔU = −W.","note":"Take W as the work done by the gas.","optsKz":["W","−W","Q + W","Кез келген жағдайда 0"]},
+  {"en":"What is the characteristic of an isochoric process?","opts":["The pressure remains constant","The volume remains constant","The temperature remains constant","The gas must expand"],"ans":1,"kzq":"Изохоралық процестің ерекшелігі қандай?","kza":"<b>The volume remains constant</b><br>Изохоралық процесте ΔV = 0. Сондықтан газдың көлем өзгерісі арқылы істейтін жұмысы нөлге тең.","optsKz":["Қысым тұрақты қалады","Көлем тұрақты қалады","Температура тұрақты қалады","Газ міндетті түрде ұлғаяды"]},
+  {"en":"Which of the following quantities are conserved in an isolated system during an adiabatic process?","opts":["Temperature","Total energy","Pressure","Entropy"],"ans":1,"kzq":"Оқшауланған жүйеде әрқашан қандай шама сақталады?","kza":"<b>Total energy</b><br>Оқшауланған жүйе ортамен энергия алмаспайды, сондықтан толық энергиясы сақталады. Қайтымсыз процесте энтропия артуы мүмкін.","note":"Select the quantity that is always conserved.","optsKz":["Температура","Толық энергия","Қысым","Энтропия"]},
+  {"en":"The equation Q=mcΔT is used to calculate the heat required to change the temperature of a substance. What does the constant c represent?","opts":["Speed of light","Molar mass","Thermal conductivity","Specific heat capacity"],"ans":3,"kzq":"Q = mcΔT формуласындағы c нені білдіреді?","kza":"<b>Specific heat capacity</b><br>Меншікті жылусыйымдылық заттың 1 кг-ын 1 K-ге қыздыруға қанша жылу керегін көрсетеді.","optsKz":["Жарық жылдамдығы","Молярлық масса","Жылуөткізгіштік","Меншікті жылусыйымдылық"]},
+  {"en":"Which of the following is true about an ideal gas in an isothermal process?","opts":["Its internal energy does not change","Its pressure must remain constant","Its volume must remain constant","It cannot exchange heat"],"ans":0,"kzq":"Изотермиялық процестегі идеал газ туралы қандай тұжырым дұрыс?","kza":"<b>Its internal energy does not change</b><br>Идеал газдың ішкі энергиясы температураға тәуелді. Изотермиялық процесте температура өзгермейді, сондықтан ΔU = 0.","optsKz":["Газдың ішкі энергиясы өзгермейді","Газ қысымы міндетті түрде тұрақты қалады","Газ көлемі міндетті түрде тұрақты қалады","Газ жылу алмаса алмайды"]},
+  {"en":"In the first law of thermodynamics, what does the symbol ΔU represent?","opts":["Change in internal energy","Absolute temperature","Work done by the system","Heat added to the system"],"ans":0,"kzq":"Термодинамиканың бірінші заңында ΔU нені білдіреді?","kza":"<b>Change in internal energy</b><br>ΔU — жүйенің соңғы және бастапқы ішкі энергияларының айырмасы.","optsKz":["Ішкі энергияның өзгерісі","Абсолют температура","Жүйенің істеген жұмысы","Жүйеге берілген жылу"]},
+  {"en":"What is the Boltzmann constant (k) value?","opts":["6.02214076 × 10²³ mol⁻¹","8.314 J/(mol·K)","1.380649 × 10⁻²³ J/K","9.81 m/s²"],"ans":2,"kzq":"Больцман тұрақтысының (k) мәні қандай?","kza":"<b>1.380649 × 10⁻²³ J/K</b><br>Больцман тұрақтысының дәл мәні 1,380649 × 10⁻²³ Дж/К.","optsKz":["6,02214076 × 10²³ моль⁻¹","8,314 Дж/(моль·К)","1,380649 × 10⁻²³ Дж/К","9,81 м/с²"]},
+  {"en":"What is the SI unit of entropy?","opts":["Joule (J)","Kelvin (K)","Joule per kelvin (J/K)","Watt per kelvin (W/K)"],"ans":2,"kzq":"Энтропияның ХБЖ-дағы өлшем бірлігі қандай?","kza":"<b>Joule per kelvin (J/K)</b><br>Энтропияның өлшем бірлігі — джоуль/кельвин (Дж/К).","optsKz":["Джоуль (Дж)","Кельвин (К)","Джоуль/кельвин (Дж/К)","Ватт/кельвин (Вт/К)"]},
+  {"en":"Which state of matter has the weakest intermolecular forces?","opts":["Gas","Liquid","Solid","The effect is the same in all three states"],"ans":0,"kzq":"Заттың қай күйінде молекулааралық тартылыстың әсері ең әлсіз?","kza":"<b>Gas</b><br>Қарапайым бөлшектік модельде газ бөлшектерінің арасы алшақ, сондықтан тартылыстың әсері әлсіз.","note":"Use the simple particle model to compare the effect of attraction in the three states.","optsKz":["Газ","Сұйық","Қатты дене","Үш күйде де әсері бірдей"]},
+  {"en":"What is the unit of temperature in the SI system?","opts":["Kelvin (K)","Degree Celsius (°C)","Degree Fahrenheit (°F)","Joule (J)"],"ans":0,"kzq":"Температураның ХБЖ-дағы өлшем бірлігі қандай?","kza":"<b>Kelvin (K)</b><br>Термодинамикалық температураның негізгі ХБЖ бірлігі — кельвин.","optsKz":["Кельвин (К)","Цельсий градусы (°C)","Фаренгейт градусы (°F)","Джоуль (Дж)"]},
+  {"en":"Which state of matter has the strongest intermolecular forces?","opts":["Liquid","Gas","Solid","The effect is the same in all three states"],"ans":2,"kzq":"Заттың қай күйінде молекулааралық тартылыстың әсері ең күшті?","kza":"<b>Solid</b><br>Қарапайым бөлшектік модельде қатты дененің бөлшектері жақын орналасып, бір-біріне қатысты орнын сақтайды.","note":"Use the simple particle model to compare the effect of attraction in the three states.","optsKz":["Сұйық","Газ","Қатты дене","Үш күйде де әсері бірдей"]},
+  {"en":"Which quantity increases when gas is heated?","opts":["Volume","Molar mass","Amount of gas in moles","Pressure"],"ans":3,"kzq":"Газды көлемі тұрақты жабық ыдыста қыздырса, қандай шама артады?","kza":"<b>Pressure</b><br>Идеал газдың n және V шамалары тұрақты болса, p = nRT/V. Температура өскенде қысым артады.","note":"Assume a fixed amount of ideal gas in a rigid container.","optsKz":["Көлем","Молярлық масса","Газдың зат мөлшері","Қысым"]},
+  {"en":"Which gas law describes the relationship between pressure and volume at constant temperature?","opts":["Charles’s law","Gay-Lussac’s law","Dalton’s law","Boyle’s law"],"ans":3,"kzq":"Температура тұрақты кезде газдың қысымы мен көлемінің байланысын қай заң сипаттайды?","kza":"<b>Boyle’s law</b><br>Бойль–Мариотт заңы бойынша газ мөлшері мен температура тұрақты болса, pV тұрақты.","optsKz":["Шарль заңы","Гей-Люссак заңы","Дальтон заңы","Бойль–Мариотт заңы"]},
+  {"en":"What temperature on the Kelvin absolute scale corresponds to 69°C?","opts":["204.15 K","342.15 K","273.15 K","69 K"],"ans":1,"kzq":"69 °C Кельвин шкаласында неше болады?","kza":"<b>342.15 K</b><br>T = t + 273,15. Сондықтан 69 °C = 342,15 K.","optsKz":["204,15 К","342,15 К","273,15 К","69 К"]},
+  {"en":"Which of the following is NOT a thermodynamic process?","opts":["Isothermal compression","Remaining at equilibrium with p, V, and T fixed","Isobaric expansion","Isochoric heating"],"ans":1,"kzq":"Қайсысында жүйе күйі өзгермейді?","kza":"<b>Remaining at equilibrium with p, V, and T fixed</b><br>Жылулық тепе-теңдікте p, V және T тұрақты қалса, күй өзгермейді. Қалған нұсқаларда кемінде бір күй параметрі өзгереді.","note":"Compare cases based on whether the system’s state changes.","optsKz":["Изотермиялық сығылу","p, V және T тұрақты күйде тепе-теңдіктің сақталуы","Изобаралық ұлғаю","Изохоралық қыздыру"]},
+  {"en":"Which parameter remains constant in an isochoric process?","opts":["Pressure","Temperature","Internal energy","Volume"],"ans":3,"kzq":"Изохоралық процесте қай параметр тұрақты?","kza":"<b>Volume</b><br>Изохоралық процесте көлем тұрақты болады.","optsKz":["Қысым","Температура","Ішкі энергия","Көлем"]},
+  {"en":"According to the ideal gas law, which of the following is constant for a given sample of gas?","opts":["Amount of gas in moles (n)","Pressure (p)","Volume (V)","Temperature (T)"],"ans":0,"kzq":"Идеал газ заңында берілген газ үлгісінің қай шамасы тұрақты?","kza":"<b>Amount of gas in moles (n)</b><br>Газ ешқайда шықпаса, оған газ қосылмаса және реакция болмаса, оның зат мөлшері n тұрақты қалады.","note":"Assume the sample is sealed and does not react.","optsKz":["Газдың зат мөлшері (n)","Қысым (p)","Көлем (V)","Температура (T)"]},
+  {"en":"What physical quantity has the same units as the product of pressure and volume (PV)?","opts":["Energy","Power","Force","Momentum"],"ans":0,"kzq":"Қысым мен көлемнің көбейтіндісі pV қай шамамен бір өлшем бірлігінде өлшенеді?","kza":"<b>Energy</b><br>Па·м³ = (Н/м²)·м³ = Н·м = Дж. Джоуль энергия мен жұмысты өлшейді.","optsKz":["Энергия","Қуат","Күш","Импульс"]},
+  {"en":"Which thermodynamic process occurs at constant pressure?","opts":["Isochoric","Isothermal","Isobaric","Adiabatic"],"ans":2,"kzq":"Тұрақты қысымда өтетін термодинамикалық процесс қалай аталады?","kza":"<b>Isobaric</b><br>Изобаралық процесте қысым тұрақты.","optsKz":["Изохоралық","Изотермиялық","Изобаралық","Адиабаталық"]},
+  {"en":"What is the primary mechanism of heat transfer in fluids?","opts":["Radiation","Conduction","Convection","Reflection"],"ans":2,"kzq":"Сұйықтар мен газдарда жылу олардың көлемдік қозғалысы арқылы қалай тасымалданады?","kza":"<b>Convection</b><br>Конвекция кезінде сұйық немесе газ ағыны энергияны бір жерден екінші жерге алып өтеді.","note":"Consider heat carried by the bulk motion of the fluid.","optsKz":["Сәуле шығару","Жылуөткізгіштік","Конвекция","Шағылу"]},
+  {"en":"Which law states that the volume of a gas is inversely proportional to its pressure at constant temperature?","opts":["Boyle’s law","Charles’s law","Gay-Lussac’s pressure law","Dalton’s law"],"ans":0,"kzq":"Температура тұрақты кезде газ көлемі қысымға кері пропорционал екенін қай заң айтады?","kza":"<b>Boyle’s law</b><br>Бойль–Мариотт заңы бойынша температура мен газ мөлшері тұрақты болса, pV тұрақты.","optsKz":["Бойль–Мариотт заңы","Шарль заңы","Гей-Люссактың қысым заңы","Дальтон заңы"]},
+  {"en":"In a PV diagram, which type of process is represented by a vertical line?","opts":["Isochoric process","Isobaric process","Isothermal process","Adiabatic process"],"ans":0,"kzq":"p–V диаграммасында тік сызық қандай процесті көрсетеді?","kza":"<b>Isochoric process</b><br>Көлем көлденең осьте тұр. Тік сызық бойында көлем өзгермейді, ал қысым өзгереді.","note":"Volume V is on the horizontal axis and pressure p is on the vertical axis.","optsKz":["Изохоралық процесс","Изобаралық процесс","Изотермиялық процесс","Адиабаталық процесс"]},
+  {"en":"During an isothermal process of an ideal gas, what remains constant?","opts":["Volume","Pressure","Temperature","Density"],"ans":2,"kzq":"Идеал газдың изотермиялық процесінде қандай негізгі күй параметрі тұрақты болады?","kza":"<b>Temperature</b><br>«Изотермиялық» дегеніміз — температурасы тұрақты процесс. Қысым мен көлем өзгере алады.","optsKz":["Көлем","Қысым","Температура","Тығыздық"]},
+  {"en":"What happens to the pressure of a gas if the volume is halved at constant temperature?","opts":["It halves","It stays the same","It quadruples","It doubles"],"ans":3,"kzq":"Газдың температурасы тұрақты кезде көлемі екі есе азайса, қысымы қалай өзгереді?","kza":"<b>It doubles</b><br>Бойль–Мариотт заңы бойынша p₁V₁ = p₂V₂. V₂ = V₁/2 болса, p₂ = 2p₁.","note":"Assume the amount of ideal gas stays fixed.","optsKz":["Екі есе азаяды","Өзгермейді","Төрт есе артады","Екі есе артады"]},
+  {"en":"Which law explains the relationship between pressure and temperature at constant volume?","opts":["Boyle’s law","Gay-Lussac’s pressure law (Amontons’s law)","Dalton’s law","Avogadro’s law"],"ans":1,"kzq":"Көлем тұрақты кезде газ қысымы мен температурасының байланысын қай заң түсіндіреді?","kza":"<b>Gay-Lussac’s pressure law (Amontons’s law)</b><br>Көлем мен газ мөлшері тұрақты болса, p/T тұрақты. T Кельвинмен алынады.","optsKz":["Бойль–Мариотт заңы","Гей-Люссактың қысым заңы (Амонтон заңы)","Дальтон заңы","Авогадро заңы"]},
+  {"en":"Which of the following describes temperature?","opts":["A measure of total mass","Shows how many molecules are in a substance","A measure of the average kinetic energy of particles","Increases when particles move faster","Depends on the color of the object","Does not change during heating"],"ans":[2,3],"kzq":"Температураны қандай тұжырымдар сипаттайды?","kza":"<b>A measure of the average kinetic energy of particles · Increases when particles move faster</b><br>Идеал газдың температурасы молекулалардың орташа ілгерілемелі кинетикалық энергиясымен байланысты. Орташа жылдамдық артса, температура көтеріледі.","note":"Consider the average molecular speed in the same ideal gas.","optsKz":["Жалпы массаның өлшемі","Затта қанша молекула бар екенін көрсетеді","Бөлшектердің орташа кинетикалық энергиясының өлшемі","Бөлшектер жылдамырақ қозғалғанда артады","Дененің түсіне тәуелді","Қыздырғанда өзгермейді"]},
+  {"en":"Which of the following are properties of an isothermal process?","opts":["The pressure and volume are inversely proportional","The system does no work","The heat added equals the work done","The temperature remains constant","The internal energy of the system remains constant","The system undergoes a phase transition"],"ans":[2,4],"kzq":"Идеал газдың изотермиялық процесіндегі энергияға қатысты дұрыс екі тұжырымды белгіле.","kza":"<b>The heat added equals the work done · The internal energy of the system remains constant</b><br>Идеал газдың ішкі энергиясы температураға тәуелді, сондықтан ΔU = 0. Бірінші заң бойынша газға берілген жылу газдың істеген жұмысына тең.","note":"For a fixed amount of ideal gas, choose the two energy statements about heat, work, and internal energy. Take work done by the gas as positive.","optsKz":["Қысым мен көлем кері пропорционал","Жүйе жұмыс істемейді","Берілген жылу істелген жұмысқа тең","Температура тұрақты қалады","Жүйенің ішкі энергиясы тұрақты қалады","Жүйеде фазалық ауысу жүреді"]},
+  {"en":"Which of the following describe density?","opts":["Density is the same for all materials","Density changes only with color","Mass per unit volume","Different substances have different densities","Density of gases is always higher than solids","Density does not depend on temperature"],"ans":[2,3],"kzq":"Тығыздық туралы қай тұжырымдар дұрыс?","kza":"<b>Mass per unit volume · Different substances have different densities</b><br>Тығыздық — көлем бірлігіндегі масса, яғни ρ = m/V. Әртүрлі заттардың тығыздығы әртүрлі болуы мүмкін.","optsKz":["Барлық материалдың тығыздығы бірдей","Тығыздық тек түске байланысты өзгереді","Көлем бірлігіндегі масса","Әртүрлі заттардың тығыздығы әртүрлі","Газдардың тығыздығы қатты денелердікінен әрқашан жоғары","Тығыздық температураға тәуелді емес"]},
+  {"en":"Which of the following factors increase gas diffusion?","opts":["Lower temperature at constant pressure","Higher gas pressure at constant temperature","Presence of solids","Higher temperature at constant pressure","Lower gas pressure at constant temperature","Keeping gas in a narrow container"],"ans":[3,4],"kzq":"Бірдей газ қоспасында газ диффузиясын қандай өзгерістер жылдамдатады?","kza":"<b>Higher temperature at constant pressure · Lower gas pressure at constant temperature</b><br>Температура артқанда молекулалар жылдамырақ қозғалады. Температура тұрақты кезде қысым төмендесе, газ тығыздығы азайып, диффузия коэффициенті артады.","note":"Compare the diffusion coefficient of the same dilute gas mixture. Change only the specified quantity.","optsKz":["Қысым тұрақты кезде температураның төмендеуі","Температура тұрақты кезде газ қысымының артуы","Қатты денелердің болуы","Қысым тұрақты кезде температураның артуы","Температура тұрақты кезде газ қысымының төмендеуі","Газды тар ыдыста ұстау"]},
+  {"en":"Which of the following are examples of an increase in internal energy?","opts":["An object rests in thermal equilibrium without undergoing any change","A rigid object slides at steady temperature on a frictionless surface","A rigid object is turned without heating or deformation","Expanding an ideal gas at constant temperature","Heating a metal rod","Compressing a gas without heat loss"],"ans":[4,5],"kzq":"Қай мысалдарда дененің немесе газдың ішкі энергиясы артады?","kza":"<b>Heating a metal rod · Compressing a gas without heat loss</b><br>Металл қызғанда ішкі энергиясы өседі. Газды жылу шығармай сыққанда, оған істелген жұмыс ішкі энергиясын арттырады.","note":"Select examples in which the object or gas gains internal energy.","optsKz":["Дене жылулық тепе-теңдікте, күйі өзгермей тыныштықта тұр","Қатты дене үйкеліссіз бетпен сырғанайды, температурасы тұрақты","Қатты денені қыздырмай және пішінін өзгертпей бұру","Идеал газды тұрақты температурада ұлғайту","Металл өзекті қыздыру","Газды жылу жоғалтпай сығу"]},
+  {"en":"Which statements describe the ideal gas model?","opts":["Molecules attract strongly","Molecules rotate around fixed points","Gas always has a fixed volume","Molecules exert no forces on each other between collisions","Molecules have negligible volume","Gas molecules move slowly at all temperatures"],"ans":[3,4],"kzq":"Идеал газ моделінде молекулалар туралы қандай болжамдар жасалады?","kza":"<b>Molecules exert no forces on each other between collisions · Molecules have negligible volume</b><br>Идеал газда молекулалардың өз көлемі елеусіз. Соқтығысу арасындағы уақытта олардың өзара тартылысы мен тебілісі ескерілмейді.","optsKz":["Молекулалар бір-бірін қатты тартады","Молекулалар қозғалмайтын нүктелердің айналасында айналады","Газдың көлемі әрқашан тұрақты","Соқтығысулардың арасында молекулалар бір-біріне күш түсірмейді","Молекулалардың өз көлемі елеусіз","Газ молекулалары кез келген температурада баяу қозғалады"]},
+  {"en":"Which of the following statements describe molecules?","opts":["Molecules have fixed positions and never move","Molecules can be seen with the naked eye","Molecules exist only in gases","Molecules consist of two or more atoms","Molecules are in constant motion","Molecules have no mass"],"ans":[3,4],"kzq":"Молекулаларға қандай тұжырымдар сәйкес келеді?","kza":"<b>Molecules consist of two or more atoms · Molecules are in constant motion</b><br>Молекула екі не одан да көп байланысқан атомнан құралады. Молекулалар жылулық қозғалыста болады.","optsKz":["Молекулалар бір орында тұрады және ешқашан қозғалмайды","Молекулаларды жай көзбен көруге болады","Молекулалар тек газда болады","Молекулалар екі немесе одан көп атомнан тұрады","Молекулалар үздіксіз қозғалады","Молекулалардың массасы жоқ"]},
+  {"en":"Which factors affect the speed of diffusion?","opts":["Color of the substance","Shape of the container","Amount of light in the room","Temperature of the substance","Type (nature) of particles","Pressure of the atmosphere"],"ans":[3,4],"kzq":"Диффузияның жылдамдығына қандай факторлар әсер етеді?","kza":"<b>Temperature of the substance · Type (nature) of particles</b><br>Температура және бөлшектердің түрі диффузия жылдамдығына әсер етеді. Мысалы, бояу жылы суда әдетте тезірек таралады.","note":"Consider diffusion in a liquid at fixed external pressure.","optsKz":["Заттың түсі","Ыдыстың пішіні","Бөлмедегі жарық мөлшері","Заттың температурасы","Бөлшектердің түрі","Атмосфералық қысым"]},
+  {"en":"Which statements describe Brownian motion?","opts":["Motion due to gravity only","Always moves in a straight line","Occurs only in gases","Random motion of small particles in a fluid","Caused by collisions with molecules of the medium","Stops when temperature increases"],"ans":[3,4],"kzq":"Броундық қозғалысты қай тұжырымдар сипаттайды?","kza":"<b>Random motion of small particles in a fluid · Caused by collisions with molecules of the medium</b><br>Бұл — сұйықтағы немесе газдағы ұсақ бөлшектердің ретсіз қозғалысы. Оны орта молекулаларының соқтығысуы туғызады.","optsKz":["Тек ауырлық күшінен туындайтын қозғалыс","Әрқашан түзу сызық бойымен қозғалады","Тек газдарда болады","Сұйықтағы не газдағы ұсақ бөлшектердің ретсіз қозғалысы","Орта молекулаларымен соқтығысудан пайда болады","Температура көтерілгенде тоқтайды"]},
+  {"en":"Which of the following increase gas pressure in a container?","opts":["Reducing the amount of gas at constant temperature and volume","Cooling the gas at constant volume","Increasing temperature at constant volume","Decreasing volume at constant temperature","Increasing the volume at constant temperature","Keeping temperature, volume, and amount of gas constant"],"ans":[2,3],"kzq":"Жабық ыдыстағы газдың қысымын қандай өзгерістер арттырады?","kza":"<b>Increasing temperature at constant volume · Decreasing volume at constant temperature</b><br>Газ мөлшері тұрақты болса, көлемді өзгертпей температураны көтеру немесе температураны өзгертпей көлемді азайту қысымды арттырады.","note":"Assume ideal-gas behavior and compare each change independently.","optsKz":["Температура мен көлем тұрақты кезде газ мөлшерін азайту","Көлем тұрақты кезде газды салқындату","Көлем тұрақты кезде температураны көтеру","Температура тұрақты кезде көлемді азайту","Температура тұрақты кезде көлемді арттыру","Температураны, көлемді және газ мөлшерін тұрақты ұстау"]},
+  {"en":"Which two statements about the average translational kinetic energy of ideal-gas molecules are correct?","opts":["It is set by pressure alone","It is set by density alone","It increases with molar mass at the same temperature","It doubles if volume doubles at the same temperature","It is proportional to absolute temperature","At the same temperature, it does not depend on the type of gas"],"ans":[4,5],"kzq":"Газ молекулаларының орташа ілгерілемелі кинетикалық энергиясы туралы қай екі тұжырым дұрыс?","kza":"<b>It is proportional to absolute temperature · At the same temperature, it does not depend on the type of gas</b><br>Орташа ілгерілемелі кинетикалық энергия 3kT/2-ге тең. Ол абсолют температураға тәуелді және бірдей температурада молекуланың түріне тәуелді емес.","note":"Compare the energy per molecule.","optsKz":["Оны тек қысым анықтайды","Оны тек тығыздық анықтайды","Температура бірдей болса, молярлық масса артқан сайын энергия да артады","Температура тұрақты кезде көлем екі есе артса, энергия да екі есе артады","Абсолют температураға тура пропорционал","Температура бірдей болса, газдың түріне тәуелді емес"]},
+  {"en":"Which statements describe solids?","opts":["Particles move freely","Particles are far apart","Solids have no definite shape","Particles are closely packed","Particles vibrate around fixed positions","Solids expand to fill any container"],"ans":[3,4],"kzq":"Қатты дененің бөлшектерін қай тұжырымдар сипаттайды?","kza":"<b>Particles are closely packed · Particles vibrate around fixed positions</b><br>Бөлшектер бір-біріне жақын орналасады және тепе-теңдік орындарының маңында тербеледі.","optsKz":["Бөлшектер еркін қозғалады","Бөлшектер бір-бірінен алшақ","Қатты денелердің тұрақты пішіні жоқ","Бөлшектер бір-біріне тығыз орналасады","Бөлшектер тұрақты орындарының маңында тербеледі","Қатты денелер кез келген ыдысты толтырып, ұлғаяды"]},
+  {"en":"Which characteristics describe liquids?","opts":["Have a fixed shape","Particles are far apart","Do not flow","Have definite volume","Take the shape of the container","Cannot be compressed at all"],"ans":[3,4],"kzq":"Сұйықтарға қандай қасиеттер тән?","kza":"<b>Have definite volume · Take the shape of the container</b><br>Сұйықтың көлемі шамамен тұрақты. Тұрақты пішіні болмағандықтан, ол ыдыстың пішінін алады.","optsKz":["Тұрақты пішіні бар","Бөлшектер бір-бірінен алшақ","Ақпайды","Белгілі бір көлемі бар","Ыдыстың пішінін алады","Мүлде сығылмайды"]},
+  {"en":"Which statements apply to gases?","opts":["Particles remain fixed","Particles are very close together","Gases cannot expand","Gases have strong intermolecular forces","No definite shape","No definite volume"],"ans":[4,5],"kzq":"Газдарға қандай қасиеттер тән?","kza":"<b>No definite shape · No definite volume</b><br>Газдың өзіндік тұрақты пішіні де, көлемі де жоқ. Ол қолжетімді кеңістікті толтырады.","optsKz":["Бөлшектер бір орында қалады","Бөлшектер бір-біріне өте жақын","Газдар ұлғая алмайды","Газдарда молекулааралық күштер күшті","Тұрақты пішіні жоқ","Тұрақты көлемі жоқ"]},
+  {"en":"Which factors influence the boiling point of a liquid?","opts":["Color of the liquid","Shape of container","Amount of light","Magnetic field strength","External pressure","Nature of the liquid"],"ans":[4,5],"kzq":"Сұйықтың қайнау температурасына қандай факторлар әсер етеді?","kza":"<b>External pressure · Nature of the liquid</b><br>Қайнау температурасы сұйықтың құрамына және сыртқы қысымға тәуелді. Мысалы, тау басында ауа қысымы төмен болғандықтан, су 100 °C-тан төмен температурада қайнайды.","optsKz":["Сұйықтың түсі","Ыдыстың пішіні","Жарық мөлшері","Магнит өрісінің кернеулігі","Сыртқы қысым","Сұйықтың түрі"]},
+  {"en":"Which of the following are examples of diffusion?","opts":["Water freezing into ice","Metal expanding when heated","Light bending through glass","Smell of perfume spreading in a room","Ink spreading in water","Sound reflecting from a wall"],"ans":[3,4],"kzq":"Диффузияға қай мысалдар жатады?","kza":"<b>Smell of perfume spreading in a room · Ink spreading in water</b><br>Иіс молекулалары ауамен араласып таралады, ал бояу молекулалары сумен араласады.","note":"Consider the spreading of particles in still air or water.","optsKz":["Судың қатып, мұзға айналуы","Металдың қызғанда ұлғаюы","Жарықтың әйнекте сынуы","Әтір иісінің бөлмеге таралуы","Сияның суда таралуы","Дыбыстың қабырғадан шағылуы"]},
+  {"en":"Which factors increase evaporation rate?","opts":["High humidity","Lower air flow","Low temperature","Higher temperature","Larger surface area","Keeping the liquid covered"],"ans":[3,4],"kzq":"Булану жылдамдығын қандай факторлар арттырады?","kza":"<b>Higher temperature · Larger surface area</b><br>Температура көтерілгенде және сұйықтың ашық беті үлкейгенде булану жылдамдайды.","optsKz":["Жоғары ылғалдылық","Ауа ағынының баяулауы","Төмен температура","Жоғары температура","Бет ауданының үлкен болуы","Сұйықтың бетін жауып қою"]},
+  {"en":"Which two factors are involved in the calculation of work in an isobaric process?","opts":["Temperature change","Entropy change","Heat capacity","Pressure","Volume change","Internal energy change"],"ans":[3,4],"kzq":"Изобаралық процесте газдың жұмысын есептеу үшін қандай екі шама қажет?","kza":"<b>Pressure · Volume change</b><br>Қысым тұрақты болғанда жұмыс W = pΔV формуласымен табылады. Бұл жерде p — қысым, ал ΔV — көлемнің өзгерісі.","optsKz":["Температураның өзгерісі","Энтропияның өзгерісі","Жылусыйымдылық","Қысым","Көлемнің өзгерісі","Ішкі энергияның өзгерісі"]},
+  {"en":"Which two statements correctly describe the First Law of Thermodynamics?","opts":["Heat always flows from colder to hotter bodies","The entropy of an isolated system never decreases","Energy conversion efficiency cannot exceed 50%","Energy cannot be created or destroyed, only converted from one form to another","The change in internal energy equals heat added to the system minus work done by the system","Work done depends only on the initial and final states"],"ans":[3,4],"kzq":"Термодинамиканың бірінші заңын қай екі тұжырым дұрыс сипаттайды?","kza":"<b>Energy cannot be created or destroyed, only converted from one form to another · The change in internal energy equals heat added to the system minus work done by the system</b><br>Энергия сақталады. Жүйеге жылу берілсе және жүйе өзі жұмыс істесе, ішкі энергияның өзгерісі ΔU = Q − W болады.","optsKz":["Жылу әрқашан салқын денеден ыстық денеге өтеді","Оқшауланған жүйенің энтропиясы ешқашан кемімейді","Энергияны түрлендіру тиімділігі 50%-дан аса алмайды","Энергия пайда болмайды және жойылмайды, тек бір түрден екінші түрге айналады","Ішкі энергияның өзгерісі жүйеге берілген жылудан жүйенің істеген жұмысын шегергенге тең","Істелген жұмыс тек бастапқы және соңғы күйлерге тәуелді"]},
+  {"en":"Which two conditions define an ideal gas?","opts":["Constant specific heat","Zero viscosity","High density","Negligible molecular volume","Negligible forces between molecules between collisions","Linear molecules"],"ans":[3,4],"kzq":"Идеал газды сипаттайтын екі шарт қандай?","kza":"<b>Negligible molecular volume · Negligible forces between molecules between collisions</b><br>Молекулалардың өз көлемі ыдыс көлемімен салыстырғанда елеусіз. Соқтығысу арасындағы молекулааралық күштер ескерілмейді.","optsKz":["Тұрақты меншікті жылусыйымдылық","Тұтқырлығы нөлге тең","Жоғары тығыздық","Молекулалардың өз көлемі елеусіз","Соқтығысулардың арасында молекулааралық күштер елеусіз","Сызықтық пішінді молекулалар"]},
+  {"en":"Which statements describe molecules?","opts":["Molecules can be seen with the naked eye","Molecules never collide","Molecules remain motionless","Molecules are always in motion","Molecules have mass","Molecules consist of atoms","Molecules exist only in gases","Molecules have no structure"],"ans":[3,4,5],"kzq":"Молекулалар туралы қай тұжырымдар дұрыс?","kza":"<b>Molecules are always in motion · Molecules have mass · Molecules consist of atoms</b><br>Молекулалар атомдардан тұрады, массасы бар және жылулық қозғалыста болады.","optsKz":["Молекулаларды жай көзбен көруге болады","Молекулалар ешқашан соқтығыспайды","Молекулалар қозғалмайды","Молекулалар үнемі қозғалады","Молекулалардың массасы бар","Молекулалар атомдардан тұрады","Молекулалар тек газдарда болады","Молекулалардың құрылымы жоқ"]},
+  {"en":"Which statements describe solids?","opts":["Particles move freely","Solids take the container’s shape","Solids easily expand to fill space","Intermolecular forces are very weak","Particles are tightly packed","Particles vibrate in fixed positions","Solids have definite shape and volume","Solids are highly compressible"],"ans":[4,5,6],"kzq":"Қатты денелерді қандай қасиеттер сипаттайды?","kza":"<b>Particles are tightly packed · Particles vibrate in fixed positions · Solids have definite shape and volume</b><br>Қатты дененің пішіні мен көлемі тұрақты. Бөлшектері бір-біріне жақын орналасады және тепе-теңдік орындарының маңында тербеледі.","optsKz":["Бөлшектер еркін қозғалады","Қатты денелер ыдыстың пішінін алады","Қатты денелер оңай ұлғайып, кеңістікті толтырады","Молекулааралық күштер өте әлсіз","Бөлшектер тығыз орналасқан","Бөлшектер өз орындарының маңында тербеледі","Қатты денелердің пішіні мен көлемі тұрақты","Қатты денелер оңай сығылады"]},
+  {"en":"Which statements describe liquids?","opts":["Liquids have a fixed shape","Particles are far apart","Liquids do not flow","Liquids have a definite volume","Liquids take the shape of the container","Particles slide past each other","Liquids fill any available space","Liquids are easily compressed"],"ans":[3,4,5],"kzq":"Сұйықтарды қандай қасиеттер сипаттайды?","kza":"<b>Liquids have a definite volume · Liquids take the shape of the container · Particles slide past each other</b><br>Сұйықтың көлемі шамамен тұрақты. Бөлшектері бір-бірінің жанынан өте алады, сондықтан сұйық ағып, ыдыстың пішінін алады.","optsKz":["Сұйықтардың пішіні тұрақты","Бөлшектер бір-бірінен алшақ","Сұйықтар ақпайды","Сұйықтардың белгілі бір көлемі бар","Сұйықтар ыдыстың пішінін алады","Бөлшектер бір-бірінің жанынан сырғып өтеді","Сұйықтар кез келген бос кеңістікті толтырады","Сұйықтар оңай сығылады"]},
+  {"en":"Which statements describe gases?","opts":["Particles stay in fixed positions","Gases cannot expand","Particles are very close","Gases have no definite shape","Particles move freely and quickly","Gases fill the entire container","Intermolecular forces are very strong","Gases settle only at the bottom"],"ans":[3,4,5],"kzq":"Газдарды қандай қасиеттер сипаттайды?","kza":"<b>Gases have no definite shape · Particles move freely and quickly · Gases fill the entire container</b><br>Газдың тұрақты пішіні жоқ. Бөлшектері еркін қозғалып, газ ыдыстың барлық көлеміне таралады.","optsKz":["Бөлшектер бір орында қалады","Газдар ұлғая алмайды","Бөлшектер бір-біріне өте жақын","Газдардың тұрақты пішіні жоқ","Бөлшектер еркін әрі жылдам қозғалады","Газдар бүкіл ыдысты толтырады","Молекулааралық күштер өте күшті","Газдар тек ыдыстың түбіне жиналады"]},
+  {"en":"Which factors increase evaporation?","opts":["Colder air","Weak airflow","Covering the liquid","High pressure","Higher temperature","Larger surface area","Lower humidity","Small surface area"],"ans":[4,5,6],"kzq":"Булануды қандай факторлар жылдамдатады?","kza":"<b>Higher temperature · Larger surface area · Lower humidity</b><br>Температураның жоғарылауы, сұйық бетінің үлкеюі және ауаның құрғақ болуы булануды күшейтеді.","optsKz":["Салқынырақ ауа","Әлсіз ауа ағыны","Сұйықтың бетін жауып қою","Жоғары қысым","Жоғары температура","Бет ауданының үлкен болуы","Төмен ылғалдылық","Бет ауданының кіші болуы"]},
+  {"en":"Which statements describe how particles move?","opts":["Particles stay still at any temperature","Particles only move in solids","Particles never touch each other","Particles move only in one direction","Particles move constantly","Particles move faster when heated","Particles collide with each other","Particles stop moving in liquids"],"ans":[4,5,6],"kzq":"Бөлшектердің қозғалысын қай тұжырымдар сипаттайды?","kza":"<b>Particles move constantly · Particles move faster when heated · Particles collide with each other</b><br>Газ бөлшектері үнемі қозғалып, бір-бірімен соқтығысады. Газдың температурасы артса, олардың орташа жылдамдығы артады.","note":"Consider a gas whose temperature rises during heating.","optsKz":["Бөлшектер кез келген температурада қозғалмайды","Бөлшектер тек қатты денелерде қозғалады","Бөлшектер бір-біріне ешқашан жанаспайды","Бөлшектер тек бір бағытта қозғалады","Бөлшектер үздіксіз қозғалады","Қыздырғанда бөлшектер жылдамырақ қозғалады","Бөлшектер бір-бірімен соқтығысады","Сұйықтарда бөлшектердің қозғалысы тоқтайды"]},
+  {"en":"Which describe the three common states of matter?","opts":["Gases have fixed shape","Solids take container shape","Liquids cannot flow","Solids fill all available space","Solids have fixed shape","Liquids flow and take container shape","Gases spread and fill the whole container","Gases cannot change volume"],"ans":[4,5,6],"kzq":"Заттың үш негізгі күйін қай тұжырымдар сипаттайды?","kza":"<b>Solids have fixed shape · Liquids flow and take container shape · Gases spread and fill the whole container</b><br>Қатты дененің пішіні тұрақты. Сұйық ағып, ыдыстың пішінін алады. Газ ыдыстың бүкіл көлемін толтырады.","optsKz":["Газдардың пішіні тұрақты","Қатты денелер ыдыстың пішінін алады","Сұйықтар аға алмайды","Қатты денелер барлық бос кеңістікті толтырады","Қатты денелердің пішіні тұрақты","Сұйықтар ағады және ыдыстың пішінін алады","Газдар таралып, бүкіл ыдысты толтырады","Газдардың көлемі өзгермейді"]},
+  {"en":"What happens when a substance is heated?","opts":["Particles stop moving","The object always melts","Mass increases","The shape must change","Particles move faster","Temperature increases","Distance between particles may increase","Particles disappear"],"ans":[4,5,6],"kzq":"Затты қыздырғанда не болады?","kza":"<b>Particles move faster · Temperature increases · Distance between particles may increase</b><br>Фазалық ауысу болмаса, қыздыру температураны арттыра алады. Бөлшектер жылдамырақ қозғалады және олардың арақашықтығы ұлғаюы мүмкін.","note":"Assume the heating raises the temperature without changing the phase.","optsKz":["Бөлшектердің қозғалысы тоқтайды","Дене әрқашан балқиды","Массасы артады","Пішіні міндетті түрде өзгереді","Бөлшектер жылдамырақ қозғалады","Температура артады","Бөлшектердің арақашықтығы ұлғаюы мүмкін","Бөлшектер жоғалып кетеді"]},
+  {"en":"Which statements describe temperature?","opts":["Temperature is the weight of an object","Temperature never changes","Temperature depends on color","Temperature shows size of the object","Temperature measures volume","Temperature shows how hot or cold something is","Temperature relates to particle motion","Higher gas temperature means greater average molecular speed"],"ans":[5,6,7],"kzq":"Температура туралы қай тұжырымдар дұрыс?","kza":"<b>Temperature shows how hot or cold something is · Temperature relates to particle motion · Higher gas temperature means greater average molecular speed</b><br>Температура дененің қаншалық ыстық не суық екенін көрсетеді. Бір газда температура жоғарылаған сайын молекулалардың орташа жылдамдығы артады.","note":"Use the same gas when comparing molecular speeds.","optsKz":["Температура — дененің салмағы","Температура ешқашан өзгермейді","Температура түске тәуелді","Температура дененің өлшемін көрсетеді","Температура көлемді өлшейді","Температура дененің қаншалық ыстық не суық екенін көрсетеді","Температура бөлшектердің қозғалысымен байланысты","Газ температурасы жоғарылаған сайын молекулалардың орташа жылдамдығы артады"]},
+  {"en":"Which statements are true about forces between particles?","opts":["There are no forces at all","Liquids have stronger forces than solids","Gases have the strongest forces","Particles attract each other","The effect of attraction is strongest in the solid phase","The effect of attraction is weakest in the dilute gas phase","Forces depend on the shape of the container","Forces disappear when cooling"],"ans":[3,4,5],"kzq":"Бөлшектердің арасындағы күштер туралы қай тұжырымдар дұрыс?","kza":"<b>Particles attract each other · The effect of attraction is strongest in the solid phase · The effect of attraction is weakest in the dilute gas phase</b><br>Бөлшектер арасында тартылыс бар. Қарапайым модельде оның әсері қатты денеде күшті, ал бөлшектері алшақ газда әлсіз.","note":"Use the simple particle model to compare the effects of attraction.","optsKz":["Ешқандай күш жоқ","Сұйықтардағы күштер қатты денелердегіден күшті","Ең күшті әсер газдарда байқалады","Бөлшектер бір-бірін тартады","Тартылыстың әсері қатты күйде ең күшті","Тартылыстың әсері сиретілген газда ең әлсіз","Күштер ыдыстың пішініне тәуелді","Салқындатқанда күштер жоғалады"]},
+  {"en":"Which examples show diffusion?","opts":["Ice melting","Metal heating","Stirring sugar with a spoon","Smell spreading in a room","Ink spreading in water","Oxygen and nitrogen gradually mixing in still air","Light reflecting from a mirror","Water freezing"],"ans":[3,4,5],"kzq":"Қай мысалдар бөлшектердің диффузия арқылы таралуын көрсетеді?","kza":"<b>Smell spreading in a room · Ink spreading in water · Oxygen and nitrogen gradually mixing in still air</b><br>Тынық ауада иіс молекулалары, оттек пен азот, ал тынық суда бояу молекулалары ретсіз жылулық қозғалыс арқылы таралады.","note":"Consider diffusion in still air or still water, without stirring.","optsKz":["Мұздың еруі","Металдың қызуы","Қантты қасықпен араластыру","Иістің бөлмеге таралуы","Сияның суда таралуы","Тынық ауада оттек пен азоттың біртіндеп араласуы","Жарықтың айнадан шағылуы","Судың қатуы"]},
+  {"en":"Which conditions increase evaporation?","opts":["Cold air","Covering the liquid","High humidity","Warm temperature","Wind blowing","Large surface area","Very small surface area","No air movement"],"ans":[3,4,5],"kzq":"Сұйықтың булануын қандай жағдайлар жылдамдатады?","kza":"<b>Warm temperature · Wind blowing · Large surface area</b><br>Жоғары температура, сұйықтың ашық бетінің үлкен болуы және жел булануды жылдамдатады.","optsKz":["Салқын ауа","Сұйықтың бетін жауып қою","Жоғары ылғалдылық","Жоғарырақ температура","Желдің соғуы","Бет ауданының үлкен болуы","Бет ауданының өте кіші болуы","Ауа қозғалысының болмауы"]},
+  {"en":"Which statements describe how particles are arranged in different substances?","opts":["In solids, particles are very far apart","In gases, particles are fixed in place","In liquids, particles never move","All states have the same particle spacing","In solids, particles are very close","In liquids, particles are close but can move","In gases, particles are far apart","Liquids have particles arranged in a perfect grid"],"ans":[4,5,6],"kzq":"Қатты, сұйық және газ күйлерінде бөлшектер қандай арақашықтықта орналасады?","kza":"<b>In solids, particles are very close · In liquids, particles are close but can move · In gases, particles are far apart</b><br>Қатты дене мен сұйықта бөлшектер жақын. Сұйық бөлшектері орын ауыстыра алады. Газ бөлшектерінің арасы әдетте әлдеқайда алшақ.","optsKz":["Қатты денелерде бөлшектер бір-бірінен өте алшақ","Газдарда бөлшектер бір орында тұрады","Сұйықтарда бөлшектер ешқашан қозғалмайды","Барлық күйде бөлшектердің арақашықтығы бірдей","Қатты денелерде бөлшектер бір-біріне өте жақын","Сұйықтарда бөлшектер бір-біріне жақын, бірақ қозғала алады","Газдарда бөлшектер бір-бірінен алшақ","Сұйық бөлшектері мінсіз тор құрап орналасады"]},
+  {"en":"Which statements describe molecular motion?","opts":["Molecules move only in one direction","Molecules stop moving at room temperature","Molecules never collide","Molecules move only in solids","Molecules are always moving","Higher temperature increases molecular motion","Molecules move randomly","Molecules move only when pushed"],"ans":[4,5,6],"kzq":"Газ молекулаларының қозғалысы туралы қай тұжырымдар дұрыс?","kza":"<b>Molecules are always moving · Higher temperature increases molecular motion · Molecules move randomly</b><br>Газ молекулалары үздіксіз, ретсіз қозғалады. Температура артқанда олардың орташа жылдамдығы өседі.","note":"Consider the motion of gas molecules.","optsKz":["Молекулалар тек бір бағытта қозғалады","Бөлме температурасында молекулалар тоқтап қалады","Молекулалар ешқашан соқтығыспайды","Молекулалар тек қатты денелерде қозғалады","Молекулалар үздіксіз қозғалады","Температура артқанда молекулалар қарқындырақ қозғалады","Молекулалар ретсіз қозғалады","Молекулалар тек итергенде қозғалады"]},
+  {"en":"Which statements describe intermolecular forces?","opts":["Forces are the same in all substances","Forces do not exist in liquids","Forces stop acting when heated","Forces are strongest in gases","Attraction has its strongest effect in the solid","Attraction has a weaker effect in the liquid than in the solid","Attraction has a very weak effect in a dilute gas","Forces depend only on color of the substance"],"ans":[4,5,6],"kzq":"Бір заттың әртүрлі күйінде молекулааралық тартылыстың әсері қалай өзгереді?","kza":"<b>Attraction has its strongest effect in the solid · Attraction has a weaker effect in the liquid than in the solid · Attraction has a very weak effect in a dilute gas</b><br>Бөлшектердің арасы алшақ газда өзара тартылыстың әсері әлсіз. Қарапайым бөлшектік модельде ол сұйыққа қарағанда қатты денеде айқынырақ байқалады.","note":"Use the simple particle model to compare the effects of attraction.","optsKz":["Барлық заттарда күштер бірдей","Сұйықтарда күштер болмайды","Қыздырғанда күштердің әсері тоқтайды","Газдарда күштер ең жоғары","Тартылыстың әсері қатты денеде ең күшті","Тартылыстың әсері сұйықта қатты денедегіден әлсіз","Тартылыстың әсері сиретілген газда өте әлсіз","Күштер тек заттың түсіне тәуелді"]},
+  {"en":"Which statements describe diffusion?","opts":["Diffusion occurs only in solids","Diffusion stops when temperature rises","Diffusion needs stirring to happen","Diffusion happens instantly","Net spreading is from higher to lower concentration","Diffusion usually happens faster at higher temperature","Diffusion occurs in gases and liquids","Diffusion depends on color"],"ans":[4,5,6],"kzq":"Диффузия туралы қай тұжырымдар дұрыс?","kza":"<b>Net spreading is from higher to lower concentration · Diffusion usually happens faster at higher temperature · Diffusion occurs in gases and liquids</b><br>Диффузияда бөлшектер концентрациясы жоғары аймақтан төмен аймаққа таза ағынмен таралады. Бұл сұйықтар мен газдарда жүріп, температура артқанда әдетте жылдамдайды.","optsKz":["Диффузия тек қатты денелерде жүреді","Температура артқанда диффузия тоқтайды","Диффузия жүруі үшін араластыру қажет","Диффузия бірден жүреді","Бөлшектер жалпы алғанда концентрациясы жоғары аймақтан төмен аймаққа тарайды","Температура жоғары болса, диффузия әдетте жылдамырақ жүреді","Диффузия газдар мен сұйықтарда жүреді","Диффузия түске тәуелді"]},
+  {"en":"Which statements describe the effect of temperature on particles?","opts":["Temperature does not affect particles","Cooling increases particle speed","Heating makes particles stop","Particles always stay the same distance apart","Higher temperature means faster particles","Heating at constant pressure increases the average distance between the particles","Cooling slows particle motion","Temperature changes only the color"],"ans":[4,5,6],"kzq":"Температура бөлшектердің қозғалысы мен арақашықтығына қалай әсер етеді?","kza":"<b>Higher temperature means faster particles · Heating at constant pressure increases the average distance between the particles · Cooling slows particle motion</b><br>Тұрақты қысымдағы газ қызғанда кеңейеді және бөлшектері орташа алғанда жылдамырақ қозғалады. Салқындағанда олардың орташа қозғалысы баяулайды.","note":"Consider an ideal gas at constant pressure.","optsKz":["Температура бөлшектерге әсер етпейді","Салқындатқанда бөлшектердің жылдамдығы артады","Қыздырғанда бөлшектер тоқтайды","Бөлшектердің арақашықтығы әрқашан бірдей","Температура жоғарылаған сайын бөлшектер жылдамырақ қозғалады","Тұрақты қысымда қыздырғанда бөлшектердің орташа арақашықтығы ұлғаяды","Салқындатқанда бөлшектер баяуырақ қозғалады","Температура тек түсті өзгертеді"]},
+  {"en":"Which statements describe Brownian motion?","opts":["Particles move in straight lines","Occurs only in solids","Stops completely at room temperature","Caused only by gravity","Random motion of tiny particles in liquids or gases","Caused by collisions with molecules","Usually becomes more vigorous at higher temperatures","Happens only in vacuum"],"ans":[4,5,6],"kzq":"Броундық қозғалысты қандай тұжырымдар сипаттайды?","kza":"<b>Random motion of tiny particles in liquids or gases · Caused by collisions with molecules · Usually becomes more vigorous at higher temperatures</b><br>Сұйықтағы немесе газдағы ұсақ бөлшектер орта молекулаларымен соқтығысқандықтан ретсіз қозғалады. Бір ортада және басқа жағдайлар ұқсас болса, температура көтерілгенде бұл қозғалыс әдетте қарқындайды.","optsKz":["Бөлшектер түзу сызық бойымен қозғалады","Тек қатты денелерде жүреді","Бөлме температурасында толық тоқтайды","Тек ауырлық күшінен пайда болады","Сұйықтардағы не газдардағы ұсақ бөлшектердің ретсіз қозғалысы","Молекулалармен соқтығысудан туындайды","Жоғары температурада әдетте қарқындырақ жүреді","Тек вакуумда жүреді"]},
+  {"en":"Which statements describe how heat affects particles?","opts":["Heat never changes particle motion","Heating always freezes substances","Heating reduces internal energy","Particles shrink when heated","Temperature has no effect on molecules","The mean particle speed increases","The mean translational kinetic energy increases","The mean distance between the particles increases"],"ans":[5,6,7],"kzq":"Газды тұрақты қысымда қыздырса, бөлшектерге қандай әсері болады?","kza":"<b>The mean particle speed increases · The mean translational kinetic energy increases · The mean distance between the particles increases</b><br>Газдың температурасы өскенде бөлшектердің орташа жылдамдығы мен энергиясы артады. Тұрақты қысымда газ кеңейіп, бөлшектер арасы орта есеппен ұлғаюы мүмкін.","note":"Consider a fixed amount of ideal gas heated at constant pressure.","optsKz":["Жылу бөлшектердің қозғалысын ешқашан өзгертпейді","Қыздыру заттарды әрқашан қатырады","Қыздыру ішкі энергияны азайтады","Қыздырғанда бөлшектердің өзі кішірейеді","Температура молекулаларға әсер етпейді","Бөлшектердің орташа жылдамдығы артады","Ілгерілемелі қозғалыстың орташа кинетикалық энергиясы артады","Бөлшектердің орташа арақашықтығы ұлғаяды"]},
+  {"en":"Which conditions increase the speed of gas molecules?","opts":["Cooling","Removing heat","Lower temperature","Higher temperature","Heating the gas so its temperature rises","Adding heat to the gas while its volume remains fixed","Expanding the gas","Decreasing molecular motion"],"ans":[3,4,5],"kzq":"Газ молекулаларының орташа жылдамдығын қандай жағдайлар арттырады?","kza":"<b>Higher temperature · Heating the gas so its temperature rises · Adding heat to the gas while its volume remains fixed</b><br>Көлемі өзгермейтін жабық ыдысқа жылу бергенде газдың температурасы өседі. Бұл кезде молекулалардың орташа жылдамдығы артады.","note":"Assume the gas is in a sealed rigid container and gains energy through heating.","optsKz":["Салқындату","Жылуды алып кету","Төменірек температура","Жоғарырақ температура","Температурасы көтерілетіндей етіп газды қыздыру","Көлемі өзгермей тұрғанда газға жылу беру","Газды ұлғайту","Молекулалардың қозғалысын баяулату"]}
+];
+
+const MATH2 = [
+  {"en":"Указать первый замечательный предел","kzq":"Бірінші тамаша шекті көрсет.","opts":["lim<sub>x→0</sub> sin x / x = 0","lim<sub>x→0</sub> sin x / x = 1","lim<sub>x→0</sub> cos x / x = 1","lim<sub>x→∞</sub> (1 + 1/x)ˣ = e"],"ans":1,"kza":"<b>lim<sub>x→0</sub> sin x / x = 1</b><br>x радианмен өлшенеді. x нөлге жақындағанда sin x / x қатынасы 1-ге ұмтылады.","promptEn":"Identify the first fundamental limit."},
+  {"en":"Указать второй замечательный предел","kzq":"Екінші тамаша шекті көрсет.","opts":["lim<sub>x→∞</sub> (1 + 1/x)ˣ = e","lim<sub>x→∞</sub> (1 + 1/x)ˣ = 1","lim<sub>x→∞</sub> (1 + 1/x)ˣ = 0","lim<sub>x→0</sub> sin x / x = 1"],"ans":0,"kza":"<b>lim<sub>x→∞</sub> (1 + 1/x)ˣ = e</b><br>Негізі 1-ге, дәрежесі шексіздікке ұмтылғанда бұл өрнектің шегі e болады.","promptEn":"Identify the second fundamental limit."},
+  {"en":"Вычислите предел","kzq":"Шекті есепте.","fx":"lim<sub>x→∞</sub> (1 + 1/x)<sup>3x/5</sup>","opts":["e<sup>5/3</sup>","3e/5","1","e<sup>3/5</sup>"],"ans":3,"kza":"<b>e<sup>3/5</sup></b><br>Өрнекті [(1 + 1/x)ˣ]^(3/5) деп жаз. Жақша ішіндегі шек e, сондықтан нәтиже e^(3/5).","promptEn":"Evaluate the limit."},
+  {"en":"Найти производную функции","kzq":"Функцияның туындысын тап.","fx":"y = cos x / 2","opts":["sin x / 2","−2 sin x","−sin x / 2","cos x / 2"],"ans":2,"kza":"<b>−sin x / 2</b><br>1/2 тұрақты болып қалады, ал (cos x)′ = −sin x.","promptEn":"Find the derivative of the function."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(arctg u)′","opts":["−u′ / (1 + u²)","u / (1 − u²)","−u′ / √(1 − u²)","u′ / √(1 − u²)","u′ / (1 + u²)"],"ans":4,"kza":"<b>u′ / (1 + u²)</b><br>Арктангенстің туындысы 1/(1 + u²). Ішкі u функциясының туындысына көбейтеміз.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(eˣ)′","opts":["eˣ","xeˣ","eˣ⁻¹","1"],"ans":0,"kza":"<b>eˣ</b><br>e негізіндегі көрсеткіштік функцияның туындысы өзіне тең.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(tg x)′","opts":["−1/sin² x","cos² x","1/cos x","1/cos² x"],"ans":3,"kza":"<b>1/cos² x</b><br>tg x = sin x / cos x. Бөліндіні туындылатқанда алымда sin² x + cos² x = 1 шығады.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(7 ctg x)′","opts":["7/sin² x","−7/cos² x","−7/sin² x","−1/sin² x"],"ans":2,"kza":"<b>−7/sin² x</b><br>(ctg x)′ = −1/sin² x. Осыны 7-ге көбейтеміз.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(cos 2x)′","opts":["−sin 2x","−2 sin 2x","2 sin 2x","2 cos 2x"],"ans":1,"kza":"<b>−2 sin 2x</b><br>Косинустың туындысы −sin, ал ішкі 2x өрнегінің туындысы 2.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(cos x)′","opts":["−sin x","sin x","cos x","−cos x"],"ans":0,"kza":"<b>−sin x</b><br>cos x туындысы минус таңбасымен sin x болады.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(sin x)′","opts":["−cos x","sin x","−sin x","cos x"],"ans":3,"kza":"<b>cos x</b><br>sin x туындысы cos x болады.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(2x · tg x)′","opts":["2x/cos² x","2 tg x − 2x/cos² x","2 tg x + 2x/cos² x","2 tg x + 2x/sin² x"],"ans":2,"kza":"<b>2 tg x + 2x/cos² x</b><br>Көбейтінді ережесін қолдан: (uv)′ = u′v + uv′.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(5 arcsin x)′","opts":["−5/√(1 − x²)","5/√(1 − x²)","5/(1 + x²)","1/√(1 − x²)"],"ans":1,"kza":"<b>5/√(1 − x²)</b><br>Арксинустың туындысы 1/√(1 − x²). Алдыңғы 5 көбейткіші сақталады.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(7x² + √x)′","opts":["14x + 1/(2√x)","7x + 1/(2√x)","14x + √x","14x − 1/(2√x)"],"ans":0,"kza":"<b>14x + 1/(2√x)</b><br>Мүшелерді бөлек туындылат: (7x²)′ = 14x және (√x)′ = 1/(2√x), мұнда x &gt; 0.","promptEn":"Find the derivative."},
+  {"en":"Формула производной произведения","kzq":"Көбейтіндінің туындысын тап.","fx":"(u · v)′","opts":["u′v′","u′v − uv′","u′ + v′","u′v + uv′"],"ans":3,"kza":"<b>u′v + uv′</b><br>Алдымен бірінші функцияны, кейін екіншісін туындылатып, екі көбейтіндіні қосамыз.","promptEn":"Choose the formula for the derivative of a product."},
+  {"en":"Найдите производную, C — постоянная","kzq":"C тұрақты болса, туындыны тап.","fx":"(Cu)′","opts":["C′u′","u′","Cu′","Cu"],"ans":2,"kza":"<b>Cu′</b><br>Тұрақты көбейткіш туындының алдына шығарылады.","promptEn":"Find the derivative, where C is a constant."},
+  {"en":"Найдите производную степени","kzq":"Дәрежелік функцияның туындысын тап.","fx":"(xᵐ)′","opts":["x<sup>m−1</sup>","mx","−1/x²","mx<sup>m−1</sup>","1"],"ans":3,"kza":"<b>mx<sup>m−1</sup></b><br>m дәреже көрсеткішін алға шығар да, көрсеткішті бірге кеміт.","promptEn":"Find the derivative of the power function."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(arcsin x)′","opts":["1/√(1 − x²)","−1/√(1 − x²)","1/(1 + x²)","1/(1 − x²)"],"ans":0,"kza":"<b>1/√(1 − x²)</b><br>Арксинустың туындысы 1/√(1 − x²), мұнда |x| &lt; 1.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(x² + 2x + 2)′","opts":["2x + 4","x + 2","2x","2x + 2"],"ans":3,"kza":"<b>2x + 2</b><br>x²-тен 2x, 2x-тен 2, ал тұрақты 2-ден 0 шығады.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(2 cos x + 3 sin x)′","opts":["2 sin x + 3 cos x","−2 cos x + 3 sin x","−2 sin x + 3 cos x","−2 sin x − 3 cos x"],"ans":2,"kza":"<b>−2 sin x + 3 cos x</b><br>Косинус −sin x-ке, синус cos x-ке ауысады. Коэффициенттер қалады.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(x²/3)′","opts":["x/3","2x/3","2x","x²/3"],"ans":1,"kza":"<b>2x/3</b><br>1/3 тұрақты. x² туындысы 2x болғандықтан, нәтиже 2x/3.","promptEn":"Find the derivative."},
+  {"en":"Найдите вторую производную","kzq":"Екінші туындыны тап.","fx":"(3 sin x)″","opts":["−3 sin x","3 cos x","3 sin x","−3 cos x"],"ans":0,"kza":"<b>−3 sin x</b><br>Бірінші туынды 3 cos x, екіншісі −3 sin x.","promptEn":"Find the second derivative."},
+  {"en":"Найдите дифференциал dy","kzq":"dy дифференциалын тап.","fx":"y = x² + 2x","opts":["(x² + 2x) dx","2x dx","(2x + 2) (dx)²","(2x + 2) dx"],"ans":3,"kza":"<b>(2x + 2) dx</b><br>Алдымен y′ = 2x + 2. Оны dx-ке көбейтсек, dy шығады.","promptEn":"Find the differential dy."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(x³ + sin x)′","opts":["3x² − cos x","x² + cos x","3x² + cos x","3x² + sin x"],"ans":2,"kza":"<b>3x² + cos x</b><br>x³ туындысы 3x², ал sin x туындысы cos x.","promptEn":"Find the derivative."},
+  {"en":"Найдите второй дифференциал d²y, считая x независимой переменной.","kzq":"x тәуелсіз айнымалы болса, екінші дифференциалды тап.","fx":"y = sin x","opts":["cos x (dx)²","−sin x (dx)²","−sin x dx","sin x (dx)²"],"ans":1,"kza":"<b>−sin x (dx)²</b><br>Тәуелсіз x үшін d²y = y″(dx)². Мұнда y″ = −sin x.","promptEn":"Find the second differential d²y, treating x as the independent variable."},
+  {"en":"Найдите дифференциал dy","kzq":"dy дифференциалын тап.","fx":"y = cos x + x²","opts":["(−sin x + 2x) dx","(sin x + 2x) dx","(−cos x + 2x) dx","(−sin x + 2x) (dx)²"],"ans":0,"kza":"<b>(−sin x + 2x) dx</b><br>y′ = −sin x + 2x. Дифференциал алу үшін оны dx-ке көбейт.","promptEn":"Find the differential dy."},
+  {"en":"Вычислить предел с помощью правила Лопиталя","kzq":"Лопиталь ережесімен шекті есепте.","fx":"lim<sub>x→2</sub> (x² − 4)/(x − 2)","opts":["−4","0","3","4","−3"],"ans":3,"kza":"<b>4</b><br>0/0 түрі шығады. Алымның туындысы 2x, бөлімнің туындысы 1. x = 2 қойсақ, 4.","promptEn":"Evaluate the limit using L’Hôpital’s rule."},
+  {"en":"Определение производной функции y = f(x)","kzq":"y = f(x) туындысының анықтамасын көрсет.","opts":["lim<sub>Δx→0</sub> [f(x₀ + Δx) − f(x₀)]/Δx","y = f′(x₀)(x − x₀) + f(x₀)","y = (x − x₀)/f′(x₀) + f(x₀)","[f(b) − f(a)]/(b − a) = f′(c)","lim<sub>x→a</sub> f(x)/φ(x) = lim<sub>x→a</sub> f′(x)/φ′(x)"],"ans":0,"kza":"<b>lim<sub>Δx→0</sub> [f(x₀ + Δx) − f(x₀)]/Δx</b><br>Туынды — функция өсімшесінің аргумент өсімшесіне қатынасының шегі.","promptEn":"Choose the definition of the derivative of y = f(x)."},
+  {"en":"Правило Лопиталя вычисления пределов","kzq":"Лопиталь ережесінің формуласын көрсет.","opts":["lim<sub>Δx→0</sub> [f(x₀ + Δx) − f(x₀)]/Δx","y = f′(x₀)(x − x₀) + f(x₀)","lim<sub>x→a</sub> f(x)/φ(x) = lim<sub>x→a</sub> f′(x)/φ′(x)","y = (x − x₀)/f′(x₀) + f(x₀)","[f(b) − f(a)]/(b − a) = f′(c)"],"ans":2,"kza":"<b>lim<sub>x→a</sub> f(x)/φ(x) = lim<sub>x→a</sub> f′(x)/φ′(x)</b><br>0/0 немесе ∞/∞ түрінде, ереже шарттары орындалса, алым мен бөлімді бөлек туындылатамыз.","promptEn":"Choose the formula for L’Hôpital’s rule."},
+  {"en":"Найти наибольший интервал возрастания функции","kzq":"Функция өсетін ең үлкен интервалды тап.","fx":"y = x³/3","opts":["(0, 1)","(−∞, 0)","(−1, 1)","(3, 5)","(−∞, +∞)"],"ans":4,"kza":"<b>(−∞, +∞)</b><br>y′ = x² ≥ 0. Туынды тек x = 0 нүктесінде нөл, ал функция бүкіл сан осінде қатаң өседі.","promptEn":"Find the largest interval on which the function is increasing."},
+  {"en":"Вычислите интеграл","kzq":"Интегралды есепте.","fx":"∫ dx/x","opts":["1/x² + C","x ln|x| + C","ln|x|/x + C","ln|x| + C"],"ans":3,"kza":"<b>ln|x| + C</b><br>x ≠ 0 болғанда ln|x| туындысы 1/x-ке тең.","promptEn":"Evaluate the integral."},
+  {"en":"Вычислите интеграл","kzq":"Интегралды есепте.","fx":"∫ sin x dx","opts":["cos x + C","−sin x + C","−cos x + C","sin x + C"],"ans":2,"kza":"<b>−cos x + C</b><br>(−cos x)′ = sin x, сондықтан интегралдың алдында минус тұрады.","promptEn":"Evaluate the integral."},
+  {"en":"Найдите общий вид интеграла (n ≠ −1)","kzq":"n ≠ −1 болғанда интеграл формуласын көрсет.","fx":"∫ xⁿ dx","opts":["x<sup>n−1</sup>/(n−1) + C","x<sup>n+1</sup>/(n+1) + C","nx<sup>n−1</sup> + C","x<sup>n+1</sup>/n + C"],"ans":1,"kza":"<b>x<sup>n+1</sup>/(n+1) + C</b><br>Дәрежені бірге арттыр да, жаңа көрсеткішке бөл.","promptEn":"Find the general formula for the integral, where n ≠ −1."},
+  {"en":"Вычислите интеграл","kzq":"Интегралды есепте.","fx":"∫ dx/cos² x","opts":["tg x + C","−tg x + C","ctg x + C","sin x + C"],"ans":0,"kza":"<b>tg x + C</b><br>tg x туындысы 1/cos² x болады.","promptEn":"Evaluate the integral."},
+  {"en":"Вычислите интеграл","kzq":"Интегралды есепте.","fx":"∫ dx/(1 + x²)","opts":["arcsin x + C","ln(1 + x²) + C","1/(1 + x²) + C","arctg x + C"],"ans":3,"kza":"<b>arctg x + C</b><br>Арктангенстің туындысы дәл 1/(1 + x²)-ке тең.","promptEn":"Evaluate the integral."},
+  {"en":"Вычислите интеграл","kzq":"Интегралды есепте.","fx":"∫ (3x² − 2/x³ + 4) dx","opts":["x³ − 1/x² + 4x + C","x³ + 1/x + 4x + C","x³ + 1/x² + 4x + C","6x + 6/x⁴ + C"],"ans":2,"kza":"<b>x³ + 1/x² + 4x + C</b><br>Әр мүшені жеке интегралда. (1/x²)′ = −2/x³.","promptEn":"Evaluate the integral."},
+  {"en":"Вычислите интеграл","kzq":"Интегралды есепте.","fx":"∫ sin 2x dx","opts":["cos(2x)/2 + C","−cos(2x)/2 + C","−2 cos(2x) + C","sin(2x)/2 + C"],"ans":1,"kza":"<b>−cos(2x)/2 + C</b><br>Косинустың алдында минус керек. Ішкі 2x-тен шығатын 2-ні өтеу үшін 2-ге бөл.","promptEn":"Evaluate the integral."},
+  {"en":"Вычислите интеграл","kzq":"Интегралды есепте.","fx":"∫ e<sup>3x</sup> dx","opts":["e<sup>3x</sup>/3 + C","3e<sup>3x</sup> + C","e<sup>3x</sup> + C","eˣ/3 + C"],"ans":0,"kza":"<b>e<sup>3x</sup>/3 + C</b><br>e^(3x)-тің туындысында артық 3 шығады, сондықтан алғашқы функцияны 3-ке бөлеміз.","promptEn":"Evaluate the integral."},
+  {"en":"Вычислите интеграл (a > 0, a ≠ 1)","kzq":"a > 0, a ≠ 1 болғанда интегралды есепте.","fx":"∫ aˣ dx","opts":["aˣ ln a + C","aˣ/x + C","ln(aˣ) + C","aˣ/ln a + C"],"ans":3,"kza":"<b>aˣ/ln a + C</b><br>(aˣ)′ = aˣ ln a. Туындыдағы ln a көбейткішін өтеу үшін соған бөлеміз.","promptEn":"Evaluate the integral, where a &gt; 0 and a ≠ 1."},
+  {"en":"Формула Ньютона–Лейбница","kzq":"Ньютон–Лейбниц формуласын көрсет.","opts":["∫<sub>a</sub><sup>b</sup> f(x) dx = F(a) − F(b)","∫<sub>a</sub><sup>b</sup> f(x) dx = f(b) − f(a)","∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)","∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) + F(a)"],"ans":2,"kza":"<b>∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)</b><br>F′ = f болса, алғашқы функцияның жоғарғы шектегі мәнінен төменгі шектегі мәнін аламыз.","promptEn":"Choose the Newton–Leibniz formula."},
+  {"en":"Найдите производную","kzq":"Интегралдың туындысын тап.","fx":"(∫ f(x) dx)′","opts":["f′(x)","f(x)","F(x) + C","0"],"ans":1,"kza":"<b>f(x)</b><br>∫ f(x) dx = F(x) + C және F′(x) = f(x). C тұрақтысының туындысы нөл.","promptEn":"Find the derivative."},
+  {"en":"Определение первообразной функции","kzq":"F(x) қандай шартта f(x) функциясының алғашқы функциясы болады?","opts":["F′(x) = f(x)","f′(x) = F(x)","F′(x) = f′(x)","F(x) = f(x)"],"ans":0,"kza":"<b>F′(x) = f(x)</b><br>F функциясын туындылатқанда f шықса, F — f функциясының алғашқы функциясы.","promptEn":"Choose the condition that makes F(x) an antiderivative of f(x)."},
+  {"en":"Формула интегрирования по частям","kzq":"Бөліктеп интегралдау формуласын көрсет.","opts":["∫ u dv = uv + ∫ v du","∫ u dv = uv − ∫ u dv","∫ u dv = ∫ u du − ∫ v dv","∫ u dv = uv − ∫ v du"],"ans":3,"kza":"<b>∫ u dv = uv − ∫ v du</b><br>d(uv) = u dv + v du теңдігін интегралдап, ∫ v du мүшесін оң жаққа өткіземіз.","promptEn":"Choose the integration by parts formula."},
+  {"en":"Вычислите интеграл","kzq":"Интегралды есепте.","fx":"∫ cos x dx","opts":["−sin x + C","cos x + C","sin x + C","−cos x + C"],"ans":2,"kza":"<b>sin x + C</b><br>sin x туындысы cos x-ке тең.","promptEn":"Evaluate the integral."},
+  {"en":"Вычислите интеграл","kzq":"Интегралды есепте.","fx":"∫ eˣ dx","opts":["xeˣ + C","eˣ + C","eˣ/x + C","ln|x| + C"],"ans":1,"kza":"<b>eˣ + C</b><br>eˣ туындысы өзіне тең, сондықтан алғашқы функциясы eˣ + C.","promptEn":"Evaluate the integral."},
+  {"en":"Вычислите предел","kzq":"Шекті есепте.","fx":"lim<sub>x→0</sub> (x² + 3x)/(x² + x)","opts":["3","0","6/2","1","−3","∞"],"ans":[0,2],"kza":"<b>3 · 6/2</b><br>x ≠ 0 кезінде x-ті қысқарт. (x + 3)/(x + 1) өрнегіне x = 0 қойсақ, 3.","promptEn":"Evaluate the limit."},
+  {"en":"Вычислите предел","kzq":"Шекті есепте.","fx":"lim<sub>x→0</sub> (5x² − 3x + 2)/(2x² + 4x + 1)","opts":["0","2","1/2","4/2","5/2","−2"],"ans":[1,3],"kza":"<b>2 · 4/2</b><br>Бөлім нөлге айналмайды. x = 0 қойғанда алым 2, бөлім 1.","promptEn":"Evaluate the limit."},
+  {"en":"Вычислите предел","kzq":"Шекті есепте.","fx":"lim<sub>x→0</sub> (2x² + 3x + 5)/(4x² + 4x + 1)","opts":["0","1/2","5","2","10/2","−5"],"ans":[2,4],"kza":"<b>5 · 10/2</b><br>x = 0 қойғанда алым 5, бөлім 1.","promptEn":"Evaluate the limit."},
+  {"en":"Вычислите предел","kzq":"Шекті есепте.","fx":"lim<sub>x→0</sub> (6x² − 13x + 2)/(3x² + 2x − 8)","opts":["0","3","2","−1/4","2,5","−0,25"],"ans":[3,5],"kza":"<b>−1/4 · −0,25</b><br>x = 0 қойсақ, 2/(−8) = −1/4 = −0,25.","promptEn":"Evaluate the limit."},
+  {"en":"Вычислите предел","kzq":"Шекті есепте.","fx":"lim<sub>x→0</sub> sin(3x)/x","opts":["3","0","1","1/3","6/2","−3"],"ans":[0,4],"kza":"<b>3 · 6/2</b><br>sin(3x)/x = 3·sin(3x)/(3x). Соңғы қатынастың шегі 1.","promptEn":"Evaluate the limit."},
+  {"en":"Вычислите предел","kzq":"Шекті есепте.","fx":"lim<sub>x→0</sub> sin x/(5x)","opts":["0","1/5","1","5","−1/5","0,2"],"ans":[1,5],"kza":"<b>1/5 · 0,2</b><br>sin x / x шегі 1, ал сыртқы 1/5 көбейткіші сақталады.","promptEn":"Evaluate the limit."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(1/x)′","opts":["−1/x²","1/x²","−x⁻²","−1/x","−2/x³","ln|x|"],"ans":[0,2],"kza":"<b>−1/x² · −x⁻²</b><br>1/x = x⁻¹. Дәрежелік ережемен туындысы −x⁻².","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(x⁷ + 5x⁶ + 6x²)′","opts":["7x⁶ + 5x⁵ + 12x","7x⁶ + 30x⁵ + 12x","x⁶ + 30x⁵ + 6x","x(7x⁵ + 30x⁴ + 12)","7x⁷ + 30x⁶ + 12x²","7x⁶ + 30x⁵ + 6"],"ans":[1,3],"kza":"<b>7x⁶ + 30x⁵ + 12x · x(7x⁵ + 30x⁴ + 12)</b><br>Әр дәрежені жеке туындылат. Нәтижеде 7x⁶, 30x⁵ және 12x шығады.","promptEn":"Find the derivative."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(2x · eˣ)′","opts":["2xeˣ","2eˣ(x − 1)","2eˣ + 2xeˣ","2eˣ","2eˣ(x + 1)","eˣ(x + 1)"],"ans":[2,4],"kza":"<b>2eˣ + 2xeˣ · 2eˣ(x + 1)</b><br>Көбейтінді ережесімен 2·eˣ + 2x·eˣ аламыз. Ортақ көбейткіш — 2eˣ.","promptEn":"Find the derivative."},
+  {"en":"Вычислите определённый интеграл","kzq":"Анықталған интегралды есепте.","fx":"∫<sub>0</sub><sup>1</sup> √x dx","opts":["1/2","1","3/2","2/3","0","4/6"],"ans":[3,5],"kza":"<b>2/3 · 4/6</b><br>√x = x^(1/2). Алғашқы функция (2/3)x^(3/2). Шектерді қойғанда 2/3 шығады.","promptEn":"Evaluate the definite integral."},
+  {"en":"Найдите площадь фигуры между кривыми","kzq":"Қисықтармен шектелген фигураның ауданын тап.","fx":"y = 6x − x², y = 0","opts":["36","18","72","0","∫<sub>0</sub><sup>6</sup> (6x − x²) dx","∫<sub>0</sub><sup>3</sup> (6x − x²) dx"],"ans":[0,4],"kza":"<b>36 · ∫<sub>0</sub><sup>6</sup> (6x − x²) dx</b><br>Қисық x осін 0 мен 6 нүктелерінде кесіп өтеді. Аудан [3x² − x³/3]₀⁶ = 108 − 72 = 36.","promptEn":"Find the area enclosed by the curves."},
+  {"en":"Вычислите определённый интеграл","kzq":"Анықталған интегралды есепте.","fx":"∫<sub>1</sub><sup>e</sup> dx/x","opts":["e","1","0","e − 1","ln 2","ln e"],"ans":[1,5],"kza":"<b>1 · ln e</b><br>[ln x]₁ᵉ = ln e − ln 1 = 1.","promptEn":"Evaluate the definite integral."},
+  {"en":"Вычислите определённый интеграл","kzq":"Анықталған интегралды есепте.","fx":"∫<sub>1</sub><sup>2</sup> (x² + 3x) dx","opts":["41/6","7/3","6 + 5/6","9/2","29/6","41/3"],"ans":[0,2],"kza":"<b>41/6 · 6 + 5/6</b><br>x² интегралының мәні 7/3, 3x интегралының мәні 9/2. Қоссақ, 41/6.","promptEn":"Evaluate the definite integral."},
+  {"en":"Вычислите определённый интеграл","kzq":"Анықталған интегралды есепте.","fx":"∫<sub>1</sub><sup>3</sup> (x + 3x²) dx","opts":["26","30","32","4 + 26","28","4"],"ans":[1,3],"kza":"<b>30 · 4 + 26</b><br>[x²/2 + x³]₁³. Бірінші мүше 4, екіншісі 26 береді. Қосындысы 30.","promptEn":"Evaluate the definite integral."},
+  {"en":"Вычислите определённый интеграл","kzq":"Анықталған интегралды есепте.","fx":"∫<sub>1</sub><sup>3</sup> (5x + x²) dx","opts":["20","26/3","86/3","66/3","20 + 26/3","31"],"ans":[2,4],"kza":"<b>86/3 · 20 + 26/3</b><br>[5x²/2 + x³/3]₁³ = 20 + 26/3 = 86/3.","promptEn":"Evaluate the definite integral."},
+  {"en":"Вычислите предел","kzq":"Шекті есепте.","fx":"lim<sub>x→∞</sub> (1 + 1/x)<sup>4x</sup>","opts":["4e","e⁴","e","e<sup>1/4</sup>","(e²)²","1","e⁵","e·e·e·e"],"ans":[1,4,7],"kza":"<b>e⁴ · (e²)² · e·e·e·e</b><br>Өрнекті [(1 + 1/x)ˣ]⁴ деп жаз. Жақша ішіндегі шек e, нәтиже e⁴.","promptEn":"Evaluate the limit."},
+  {"en":"Вычислите предел","kzq":"Шекті есепте.","fx":"lim<sub>x→3</sub> (x − 3)/(x² − 9)","opts":["1/6","0","1/(3 + 3)","1/3","1/9","2/12","6","−1/6"],"ans":[0,2,5],"kza":"<b>1/6 · 1/(3 + 3) · 2/12</b><br>x² − 9 = (x − 3)(x + 3). x − 3-ті қысқартқан соң 1/(x + 3) қалады.","promptEn":"Evaluate the limit."},
+  {"en":"Вычислите предел","kzq":"Шекті есепте.","fx":"lim<sub>x→∞</sub> (x + 7)/(5x − 6)","opts":["1","1/5","5","0,2","0","7/6","2/10","−1/5"],"ans":[1,3,6],"kza":"<b>1/5 · 0,2 · 2/10</b><br>Алым мен бөлімді x-ке бөл. 7/x пен 6/x нөлге ұмтылады, сондықтан шек 1/5.","promptEn":"Evaluate the limit."},
+  {"en":"Вычислите предел","kzq":"Шекті есепте.","fx":"lim<sub>x→∞</sub> (x − 9)/(x + 3)","opts":["−3","0","1","3","3/3","∞","−1","1,0"],"ans":[2,4,7],"kza":"<b>1 · 3/3 · 1,0</b><br>Алым мен бөлімді x-ке бөл. Басты мүшелердің коэффициенттері 1 және 1.","promptEn":"Evaluate the limit."},
+  {"en":"Найдите производную","kzq":"Туындыны тап.","fx":"(ln x + x²)′","opts":["1/x + 2x","ln x + 2x","1/x + x","(1 + 2x²)/x","−1/x² + 2x","x⁻¹ + 2x","2x","1/x − 2x"],"ans":[0,3,5],"kza":"<b>1/x + 2x · (1 + 2x²)/x · x⁻¹ + 2x</b><br>(ln x)′ = 1/x және (x²)′ = 2x. Қосу ережесін қолдан, мұнда x &gt; 0.","promptEn":"Find the derivative."},
+  {"en":"Найдите вторую производную","kzq":"Екінші туындыны тап.","fx":"y = 6x² − 1, y″ = ?","opts":["2x","12","6","1","12 · e⁰","6x","12 · x′","0"],"ans":[1,4,6],"kza":"<b>12 · 12 · e⁰ · 12 · x′</b><br>y′ = 12x, y″ = 12. e⁰ = 1 және x′ = 1.","promptEn":"Find the second derivative."},
+  {"en":"Найдите вторую производную","kzq":"Екінші туындыны тап.","fx":"(2x² + 4x)″","opts":["2","6","4","0","−4","(4x + 4)′","1","2²"],"ans":[2,5,7],"kza":"<b>4 · (4x + 4)′ · 2²</b><br>Бірінші туынды 4x + 4. Екінші туынды 4-ке тең.","promptEn":"Find the second derivative."},
+  {"en":"Вычислить предел с помощью правила Лопиталя","kzq":"Лопиталь ережесімен шекті есепте.","fx":"lim<sub>x→0</sub> (eˣ − 1)/x","opts":["e⁰","−1","7","ln e","−7","0","1","x"],"ans":[0,3,6],"kza":"<b>e⁰ · ln e · 1</b><br>0/0 түрі. Алымның туындысы eˣ, бөлімнің туындысы 1. x = 0 қойсақ, e⁰ = 1.","promptEn":"Evaluate the limit using L’Hôpital’s rule."},
+  {"en":"Вычислить предел с помощью правила Лопиталя","kzq":"Лопиталь ережесімен шекті есепте.","fx":"lim<sub>x→0</sub> sin(2x)/x","opts":["0","2","1","1/2","2 cos 0","−2","∞","4/2"],"ans":[1,4,7],"kza":"<b>2 · 2 cos 0 · 4/2</b><br>Алымды туындылатсақ, 2 cos(2x), бөлімнен 1 шығады. Нөлде 2 cos 0 = 2.","promptEn":"Evaluate the limit using L’Hôpital’s rule."},
+  {"en":"Вычислите значение производной","kzq":"Туындының x = 1 нүктесіндегі мәнін тап.","fx":"f(x) = x³ + 1, f′(1) = ?","opts":["3","0","3·1²","1","2","6/2","4","−3"],"ans":[0,2,5],"kza":"<b>3 · 3·1² · 6/2</b><br>f′(x) = 3x². x = 1 қойсақ, 3.","promptEn":"Evaluate the derivative at the given point."},
+  {"en":"Вычислите значение производной","kzq":"Туындының x = −1 нүктесіндегі мәнін тап.","fx":"f(x) = x³ + 3, f′(−1) = ?","opts":["−3","3","0","3·(−1)²","1","2","9/3","6"],"ans":[1,3,6],"kza":"<b>3 · 3·(−1)² · 9/3</b><br>f′(x) = 3x². (−1)² = 1, сондықтан нәтиже 3.","promptEn":"Evaluate the derivative at the given point."},
+  {"en":"Вычислите интеграл","kzq":"Интегралды есепте.","fx":"∫ (x³ + 4x⁵)/x² dx","opts":["x + 4x³ + C","x²/2 + x³ + C","x²/2 + x⁴ + C","x² + x⁴ + C","(x² + 2x⁴)/2 + C","x²/2 + 4x⁴ + C","x²/2 − x⁴ + C","x²(1/2 + x²) + C"],"ans":[2,4,7],"kza":"<b>x²/2 + x⁴ + C · (x² + 2x⁴)/2 + C · x²(1/2 + x²) + C</b><br>x ≠ 0 кезінде бөлшекті x + 4x³ деп ықшамда. Интегралдары x²/2 және x⁴ болады.","promptEn":"Evaluate the integral."},
+  {"en":"Вычислите определённый интеграл","kzq":"Анықталған интегралды есепте.","fx":"∫<sub>1</sub><sup>2</sup> x³ dx","opts":["15/4","4","7/3","3,75","16/4","(16 − 1)/4","1/4","15"],"ans":[0,3,5],"kza":"<b>15/4 · 3,75 · (16 − 1)/4</b><br>[x⁴/4]₁² = (2⁴ − 1⁴)/4 = 15/4.","promptEn":"Evaluate the definite integral."},
+  {"en":"Вычислите определённый интеграл","kzq":"Анықталған интегралды есепте.","fx":"∫<sub>0</sub><sup>2</sup> (8x + 3x²) dx","opts":["8","24","16","20","16 + 8","32","48/2","0"],"ans":[1,4,6],"kza":"<b>24 · 16 + 8 · 48/2</b><br>Алғашқы функция 4x² + x³. x = 2 қойсақ, 16 + 8 шығады. Төменгі шектегі мәні нөл.","promptEn":"Evaluate the definite integral."},
+  {"en":"Вычислите определённый интеграл","kzq":"Анықталған интегралды есепте.","fx":"∫<sub>2</sub><sup>3</sup> x³ dx","opts":["81/4","16/4","65/4","65","19/3","16,25","15/4","(81 − 16)/4"],"ans":[2,5,7],"kza":"<b>65/4 · 16,25 · (81 − 16)/4</b><br>[x⁴/4]₂³ = (3⁴ − 2⁴)/4 = (81 − 16)/4 = 65/4.","promptEn":"Evaluate the definite integral."}
+];
+
+// ---------- engine ----------
+const PHYS_VOCAB = [{"isothermal process": "等温过程", "heat added": "吸收的热量", "work done": "所做的功", "internal energy": "内能", "remain constant": "保持不变", "inversely proportional": "成反比"}, {"density": "密度", "mass per unit volume": "单位体积的质量", "substances": "物质", "different": "不同的"}, {"gas diffusion": "气体扩散", "higher temperature": "较高温度", "lower gas pressure": "较低气压", "constant pressure": "恒定压强", "constant temperature": "恒定温度", "narrow container": "狭窄容器"}, {"internal energy": "内能", "heating": "加热", "metal rod": "金属棒", "compressing": "压缩", "heat loss": "热量损失", "thermal equilibrium": "热平衡", "frictionless": "无摩擦"}, {"ideal gas model": "理想气体模型", "attract": "吸引", "exert forces": "施加作用力", "between collisions": "碰撞之间", "negligible volume": "可忽略的体积", "fixed volume": "固定体积"}, {"molecules": "分子", "consist of": "由……组成", "atoms": "原子", "constant motion": "持续运动", "naked eye": "肉眼", "fixed positions": "固定位置"}, {"speed of diffusion": "扩散速度", "temperature": "温度", "type of particles": "粒子的种类", "shape": "形状", "atmospheric pressure": "大气压"}, {"Brownian motion": "布朗运动", "random motion": "无规则运动", "small particles": "微小粒子", "fluid": "流体", "collisions": "碰撞", "medium": "介质", "gravity": "重力"}, {"gas pressure": "气体压强", "container": "容器", "increasing temperature": "升高温度", "decreasing volume": "减小体积", "cooling": "冷却", "constant": "恒定的"}, {"translational kinetic energy": "平动动能", "absolute temperature": "绝对温度", "proportional": "成正比", "depend on": "取决于", "molar mass": "摩尔质量", "density": "密度"}, {"solids": "固体", "closely packed": "紧密排列", "vibrate": "振动", "fixed positions": "固定位置", "far apart": "相距较远", "expand": "膨胀"}, {"liquids": "液体", "definite volume": "固定体积", "fixed shape": "固定形状", "container": "容器", "flow": "流动", "compressed": "被压缩"}, {"gases": "气体", "definite shape": "固定形状", "definite volume": "固定体积", "intermolecular forces": "分子间作用力", "expand": "膨胀"}, {"boiling point": "沸点", "external pressure": "外部压强", "nature of liquid": "液体的性质", "magnetic field strength": "磁场强度", "influence": "影响"}, {"diffusion": "扩散", "perfume": "香水", "spreading": "扩散", "ink": "墨水", "freezing": "冻结", "reflecting": "反射"}, {"evaporation rate": "蒸发速率", "humidity": "湿度", "air flow": "空气流动", "surface area": "表面积", "covered": "被覆盖", "higher": "更高"}, {"isobaric process": "等压过程", "calculation of work": "功的计算", "pressure": "压强", "volume change": "体积变化", "entropy": "熵", "heat capacity": "热容量"}, {"first law of thermodynamics": "热力学第一定律", "created": "产生", "destroyed": "消灭", "converted": "转化", "heat added": "吸收的热量", "work done": "所做的功", "internal energy": "内能", "efficiency": "效率"}, {"ideal gas": "理想气体", "negligible": "可忽略不计的", "molecular volume": "分子体积", "forces": "作用力", "collisions": "碰撞", "viscosity": "黏度"}, {"molecules": "分子", "motion": "运动", "mass": "质量", "consist of atoms": "由原子组成", "motionless": "静止的", "structure": "结构"}, {"solids": "固体", "tightly packed": "紧密排列", "vibrate": "振动", "definite shape and volume": "固定形状和体积", "compressible": "可压缩的", "weak": "弱的"}, {"liquids": "液体", "definite volume": "固定体积", "take the shape": "呈现……的形状", "slide past each other": "相互滑动", "available space": "可用空间", "compressed": "被压缩"}, {"gases": "气体", "no definite shape": "没有固定形状", "move freely": "自由运动", "quickly": "快速地", "entire container": "整个容器", "settle": "沉降"}, {"evaporation": "蒸发", "airflow": "空气流动", "surface area": "表面积", "humidity": "湿度", "covering": "覆盖", "pressure": "压强"}, {"particles": "粒子", "constantly": "不断地", "heated": "被加热", "collide": "碰撞", "direction": "方向", "stay still": "保持静止"}, {"states of matter": "物质的状态", "fixed shape": "固定形状", "flow": "流动", "spread": "扩散", "whole container": "整个容器", "available space": "可用空间"}, {"substance": "物质", "heated": "被加热", "distance between particles": "粒子间距", "move faster": "运动更快", "melts": "融化", "may increase": "可能增加"}, {"temperature": "温度", "hot or cold": "冷热程度", "particle motion": "粒子运动", "average molecular speed": "分子平均速率", "weight": "重量"}, {"forces between particles": "粒子间作用力", "attract": "吸引", "strongest": "最强的", "weakest": "最弱的", "solid phase": "固态", "dilute gas": "稀薄气体"}, {"diffusion": "扩散", "smell": "气味", "ink": "墨水", "oxygen": "氧气", "nitrogen": "氮气", "gradually mixing": "逐渐混合", "still air": "静止空气", "stirring": "搅拌"}, {"evaporation": "蒸发", "warm temperature": "较高温度", "wind blowing": "有风", "surface area": "表面积", "humidity": "湿度", "air movement": "空气流动"}, {"arranged": "排列", "very close": "非常靠近", "far apart": "相距较远", "spacing": "间距", "fixed in place": "固定在原位", "perfect grid": "规则网格"}, {"molecular motion": "分子运动", "always moving": "不断运动", "randomly": "无规则地", "room temperature": "室温", "collide": "碰撞", "pushed": "被推动"}, {"intermolecular forces": "分子间作用力", "attraction": "吸引力", "strongest": "最强的", "weaker": "较弱的", "dilute gas": "稀薄气体", "effect": "作用"}, {"diffusion": "扩散", "net spreading": "净扩散", "concentration": "浓度", "higher to lower": "从高到低", "instantly": "立即", "stirring": "搅拌"}, {"effect": "影响", "cooling": "冷却", "heating": "加热", "constant pressure": "恒定压强", "average distance": "平均距离", "slows": "减慢"}, {"Brownian motion": "布朗运动", "tiny particles": "微小粒子", "random motion": "无规则运动", "collisions": "碰撞", "vigorous": "剧烈的", "vacuum": "真空"}, {"mean particle speed": "粒子平均速率", "translational kinetic energy": "平动动能", "mean distance": "平均距离", "internal energy": "内能", "shrink": "缩小", "reduces": "减少"}, {"speed of gas molecules": "气体分子速率", "removing heat": "放出热量", "adding heat": "加入热量", "volume remains fixed": "体积保持不变", "expanding": "膨胀", "cooling": "冷却"}];
+function vocabMarkup(sec,i){
+ if(sec!=="phys2" && sec!=="phys3") return "";
+ const words=PHYS_VOCAB[questionNumber(sec,i)-41];
+ return `<details class="vocab"><summary>🇨🇳 关键单词 · Тірек сөздер</summary><div class="vocab-grid">${Object.entries(words).map(([en,zh])=>`<div><strong>${en}</strong><small lang="zh">${zh}</small></div>`).join("")}</div></details>`;
+}
+
+const physicsOffsets = {phys: 0, phys2: 40, phys3: 60};
+const physicsSections = Object.keys(physicsOffsets);
+const tests = {
+  math: MATH,
+  math2: MATH2,
+  phys: PHYS.slice(0, physicsOffsets.phys2),
+  phys2: PHYS.slice(physicsOffsets.phys2, physicsOffsets.phys3),
+  phys3: PHYS.slice(physicsOffsets.phys3)
+};
+const testNames = {math: 'Математика', math2: 'Математика 2', phys: 'Физика 1–40', phys2: 'Физика 41–60', phys3: 'Физика 61–79'};
+const state = {math: {ans: []}, math2: {ans: []}, phys: {ans: []}, phys2: {ans: []}, phys3: {ans: []}};
+let physicsPart = 'phys';
+
+function questionNumber(sec, index){
+  return index + 1 + (physicsOffsets[sec] ?? 0);
+}
+const LETTERS = ["A","B","C","D","E","F","G","H"];
+
+function showSec(s){
+  const inPhysics = physicsSections.includes(s);
+  if (inPhysics) physicsPart = s;
+  for (const sec of Object.keys(tests)) {
+    const active = sec === s;
+    document.getElementById('sec-' + sec).classList.toggle('on', active);
+    const tab = document.getElementById('tab-' + sec);
+    if (physicsSections.includes(sec)) {
+      const selected = sec === physicsPart;
+      tab.classList.toggle('active', selected);
+      tab.setAttribute('aria-pressed', String(selected));
+    } else {
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-pressed', String(active));
+      document.getElementById('hint-' + sec).hidden = !active;
+    }
+  }
+  const physicsTab = document.getElementById('tab-physics');
+  physicsTab.classList.toggle('active', inPhysics);
+  physicsTab.setAttribute('aria-pressed', String(inPhysics));
+  document.getElementById('physics-parts').hidden = !inPhysics;
+  document.getElementById('hint-phys').hidden = !inPhysics;
+  if (window.matchMedia('(max-width:600px)').matches) window.scrollTo(0, 0);
+}
+
+function render(sec, data){
+  const box = document.getElementById('list-'+sec);
+  box.innerHTML = '';
+  data.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    card.innerHTML =
+      '<div class="qhead"><div class="qnum">'+questionNumber(sec, i)+'</div><div class="qtext">' +
+      (q.promptEn ? '<div lang="en" class="prompt-en">'+q.promptEn+'</div><div lang="ru">'+q.en+'</div>' : q.en) +
+      '</div></div>' +
+      (q.fx ? '<div class="fx">'+q.fx+'</div>' : '') +
+      (q.note ? '<p class="hint">'+q.note+'</p>' : '') +
+      '<div class="kzq"><div class="t">🇰🇿 Қазақша аударма</div><p><b>Сұрақ:</b> '+q.kzq+'</p></div>' +
+       vocabMarkup(sec,i) +
+      '<div class="opts"></div>' +
+      '<div class="feedback"></div>' +
+      '<div class="kzbox"><div class="t">✅ Дұрыс жауап</div><p>'+q.kza+'</p></div>';
+    const opts = card.querySelector('.opts');
+    if (Array.isArray(q.ans)) {
+      renderMultipleChoice(sec, data, q, i, card, opts);
+      box.appendChild(card);
+      return;
+    }
+    q.opts.forEach((_, j) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = optionMarkup(q, j);
+      b.onclick = () => answer(sec, i, j, card, b, data);
+      opts.appendChild(b);
+    });
+    box.appendChild(card);
+  });
+  updateProgress(sec, data);
+}
+
+function optionMarkup(q, index){
+  const letter = '<span class="letter">'+LETTERS[index]+'</span>';
+  if (!q.optsKz) return letter+'<span>'+q.opts[index]+'</span>';
+  return letter+'<span><span lang="en">'+q.opts[index]+'</span>'
+    +'<span class="opt-translation" lang="kk">'+q.optsKz[index]+'</span></span>';
+}
+
+function renderMultipleChoice(sec, data, q, qi, card, opts){
+  const selected = new Set();
+  const instruction = document.createElement('p');
+  instruction.className = 'hint';
+  instruction.textContent = q.ans.length + ' дұрыс нұсқаны белгіле.';
+  opts.before(instruction);
+
+  const check = document.createElement('button');
+  check.type = 'button';
+  check.className = 'btn multi-check';
+  check.textContent = 'Тексеру';
+  check.disabled = true;
+  opts.after(check);
+
+  q.opts.forEach((_, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'opt';
+    button.innerHTML = optionMarkup(q, index);
+    button.setAttribute('aria-pressed', 'false');
+    button.onclick = () => {
+      if (selected.has(index)) {
+        selected.delete(index);
+      } else if (selected.size < q.ans.length) {
+        selected.add(index);
+      }
+      button.setAttribute('aria-pressed', String(selected.has(index)));
+      check.disabled = selected.size !== q.ans.length;
+    };
+    opts.appendChild(button);
+  });
+
+  check.onclick = () => {
+    if (selected.size !== q.ans.length || state[sec].ans[qi] !== undefined) return;
+    const correct = q.ans.every(index => selected.has(index));
+    state[sec].ans[qi] = correct;
+    check.disabled = true;
+    card.querySelectorAll('.opt').forEach((button, index) => {
+      button.disabled = true;
+      if (q.ans.includes(index)) button.classList.add('right');
+      else if (selected.has(index)) button.classList.add('wrong');
+    });
+    const feedback = card.querySelector('.feedback');
+    const letters = q.ans.map(index => LETTERS[index]).join(', ');
+    feedback.className = 'feedback ' + (correct ? 'ok' : 'no');
+    feedback.textContent = correct ? '✅ Дұрыс! ('+letters+')' : '❌ Қате. Дұрыс жауаптар: '+letters;
+    card.querySelector('.kzbox').style.display = 'block';
+    updateProgress(sec, data);
+    if (state[sec].ans.filter(value => value !== undefined).length === data.length) showScore(sec, data);
+  };
+}
+
+function isCorrect(q, answer){
+  return Array.isArray(q.ans) ? answer === true : answer === q.ans;
+}
+
+function answer(sec, qi, choice, card, btn, data){
+  if (state[sec].ans[qi] !== undefined) return;
+  state[sec].ans[qi] = choice;
+  const q = data[qi];
+  const all = card.querySelectorAll('.opt');
+  all.forEach(b => b.disabled = true);
+  const fb = card.querySelector('.feedback');
+  if (choice === q.ans){
+    btn.classList.add('right');
+    fb.className = 'feedback ok';
+    fb.innerHTML = '✅ Дұрыс! ('+LETTERS[choice]+')';
+  } else {
+    btn.classList.add('wrong');
+    all[q.ans].classList.add('right');
+    fb.className = 'feedback no';
+    fb.innerHTML = '❌ Қате. Дұрыс жауап: <b>'+LETTERS[q.ans]+'</b>';
+  }
+  card.querySelector('.kzbox').style.display = 'block';
+  updateProgress(sec, data);
+  if (state[sec].ans.filter(x => x !== undefined).length === data.length) showScore(sec, data);
+}
+
+function updateProgress(sec, data){
+  const done = state[sec].ans.filter(x => x !== undefined).length;
+  let ok = 0;
+  data.forEach((q, i) => { if (isCorrect(q, state[sec].ans[i])) ok++; });
+  document.getElementById('prog-'+sec).textContent = 'Жауапталды: '+done+' / '+data.length+' • Дұрыс: '+ok;
+  document.getElementById('badge-'+sec).textContent = ok+'/'+data.length;
+  if (physicsSections.includes(sec)) {
+    const total = physicsSections.reduce((sum, part) => {
+      if (part === sec) return sum + ok;
+      return sum + tests[part].filter((q, i) => isCorrect(q, state[part].ans[i])).length;
+    }, 0);
+    document.getElementById('badge-physics').textContent = total+'/'+PHYS.length;
+  }
+}
+
+function showScore(sec, data){
+  let ok = 0, wrong = [];
+  data.forEach((q, i) => { if (isCorrect(q, state[sec].ans[i])) ok++; else wrong.push(questionNumber(sec, i)); });
+  const pct = Math.round(ok/data.length*100);
+  const name = testNames[sec];
+  const el = document.getElementById('score-'+sec);
+  el.style.display = 'block';
+  el.innerHTML =
+    '<h3>📊 '+name+' — қорытынды</h3>' +
+    '<div class="score-big"><span class="ok">'+ok+'</span> / '+data.length+' дұрыс ('+pct+'%)</div>' +
+    (pct>=80 ? '<div class="mistakes">🏆 Үздік нәтиже!</div>' : pct>=50 ? '<div class="mistakes">👍 Жақсы, бірақ қателерді қайталап шығыңыз.</div>' : '<div class="mistakes">📖 Сұрақтарды қайта оқып, тақырыпты қайталаңыз.</div>') +
+    (wrong.length ? '<div class="mistakes">Қате шешілген сұрақтар: <b>'+wrong.join(', ')+'</b> — олардың астындағы қазақша түсіндірмені мұқият оқыңыз.</div>' : '');
+}
+
+function resetSec(sec){
+  state[sec].ans = [];
+  render(sec, tests[sec]);
+  document.getElementById('score-'+sec).style.display = 'none';
+}
+
+for (const [sec, questions] of Object.entries(tests)) render(sec, questions);
+</script>
+</body>
+</html>
